@@ -1,0 +1,27 @@
+{
+  "name": "HOMER · Your personal universe",
+  "short_name": "HOMER",
+  "description": "Your private personal assistant for wellbeing, learning, money and career.",
+  "start_url": "/#Today",
+  "display": "standalone",
+  "background_color": "#050611",
+  "theme_color": "#070814",
+  "icons": [
+    {
+      "src": "/homer-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/homer-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/homer-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

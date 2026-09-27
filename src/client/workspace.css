@@ -1,0 +1,686 @@
+/* Workspace styles are scoped so the original Today / Hi Homer page is preserved. */
+.workspace-theme {
+  --canvas: #f6f7f2;
+  --surface: #fffefa;
+  --surface-raised: #eeefe7;
+  --ink: #263f35;
+  --muted: #6c786e;
+  --border: #e0e5da;
+  --accent: #456c51;
+  --green: #456c51;
+  --tint: #e8edde;
+  --on-accent: #fff;
+  --warm: #916547;
+  --warm-bg: #f4eadb;
+  --danger: #a04d47;
+  --danger-bg: #fceeea;
+  --radius: 18px;
+  --sidebar-width: 238px;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.workspace-theme
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    .panel h2,
+    .panel h3,
+    strong,
+    dd,
+    .record strong,
+    .memory-row p,
+    .chat-welcome h2,
+    .candidate-card h2
+  ) {
+  color: var(--ink);
+}
+.workspace-theme
+  :is(
+    .muted,
+    .fine,
+    .subtle,
+    small,
+    .record p,
+    .record small,
+    .memory-row small,
+    .field,
+    .toggle,
+    dt,
+    td small,
+    .study-meta,
+    .today-study p,
+    .rubric > div,
+    .candidate-meta,
+    .candidate-evidence p,
+    .source-status-row small,
+    .portal-row small,
+    .excluded-row small,
+    .ai-brief small,
+    .inline-insight,
+    .candidate-dates,
+    .radar-focus small,
+    .radar-metrics span,
+    .radar-empty p,
+    .empty p,
+    .chart-row > div:first-child,
+    .breakdown,
+    .chat-welcome p,
+    .message small
+  ) {
+  color: var(--muted);
+}
+.workspace-theme
+  :is(
+    .fine,
+    small,
+    .candidate-meta,
+    .candidate-evidence p,
+    .inline-insight,
+    .candidate-dates
+  ) {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.workspace-theme :is(a, summary, .source-link) {
+  color: var(--accent);
+}
+.workspace-theme .sidebar {
+  width: var(--sidebar-width);
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: none;
+  padding-top: 30px;
+  overflow-y: auto;
+}
+.workspace-theme .main-shell {
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+  min-width: 0;
+}
+.workspace-theme .topbar {
+  background: var(--canvas);
+  border-color: var(--border);
+  height: 76px;
+}
+.workspace-theme :is(.brand, .brand-mark) {
+  color: var(--accent);
+  text-shadow: none;
+}
+.workspace-theme .brand {
+  font-size: 22px;
+  letter-spacing: 3px;
+}
+.workspace-theme
+  :is(
+    .brand-sub,
+    .workspace-label,
+    .breadcrumbs,
+    .date-label,
+    .local-status small,
+    .user-box small
+  ) {
+  color: var(--muted);
+}
+.workspace-theme .brand-sub {
+  font-size: 8px;
+  letter-spacing: 1.7px;
+}
+.workspace-theme .workspace-label {
+  font-family: inherit;
+  font-size: 9px;
+  letter-spacing: 1.8px;
+  margin-top: 35px;
+  margin-bottom: 16px;
+}
+.workspace-theme .nav-item {
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  min-height: 44px;
+  margin-bottom: 5px;
+  font-size: 13px;
+  gap: 13px;
+}
+.workspace-theme .nav-item:hover {
+  color: var(--ink);
+  background: var(--surface-raised);
+}
+.workspace-theme .nav-item.active {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: transparent;
+  box-shadow: none;
+  font-weight: 650;
+}
+.workspace-theme .nav-item.active svg {
+  color: var(--accent);
+}
+.workspace-theme :is(.nav-dot, .status-dot, .live-dot, .source-light.checked) {
+  background: var(--accent);
+  box-shadow: none;
+}
+.workspace-theme
+  :is(.local-status, .user-box, .breadcrumbs strong, .top-actions) {
+  color: var(--muted);
+  border-color: var(--border);
+}
+.workspace-theme .avatar {
+  background: var(--tint);
+  border-color: var(--border);
+  color: var(--accent);
+  font-family: inherit;
+}
+.workspace-theme :is(.breadcrumbs, .date-label) {
+  font-family: inherit;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.workspace-theme main {
+  max-width: 1440px;
+  padding: 26px 40px 48px;
+  margin-inline: auto;
+}
+.workspace-theme .page-heading {
+  margin: 14px 0 30px;
+  align-items: center;
+  gap: 18px;
+}
+.workspace-theme .eyebrow {
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  font-weight: 650;
+}
+.workspace-theme h1 {
+  font-size: clamp(28px, 2.6vw, 39px);
+  letter-spacing: -1.4px;
+  font-weight: 550;
+}
+.workspace-theme .page-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+  margin-top: 10px;
+  max-width: 640px;
+}
+.workspace-theme
+  :is(
+    .panel,
+    .candidate-card,
+    .stat-card,
+    .radar-empty,
+    .radar-metrics,
+    .chat-panel
+  ) {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 5px 16px #19251903;
+}
+.workspace-theme .panel.padded {
+  padding: 26px;
+}
+.workspace-theme .panel-heading {
+  color: var(--muted);
+  padding-block: 22px;
+}
+.workspace-theme .panel-heading h2 {
+  font-size: 17px;
+  font-weight: 550;
+}
+.workspace-theme .panel.padded .panel-heading {
+  padding-top: 0;
+}
+.workspace-theme :is(.panel-footer, th, .chat-header, .modal-heading) {
+  background: var(--surface-raised);
+  color: var(--muted);
+  border-color: var(--border);
+}
+.workspace-theme
+  :is(
+    .record,
+    .memory-row,
+    .form-footer,
+    td,
+    th,
+    .email,
+    .curriculum,
+    .source-status-row,
+    .portal-row,
+    .excluded-row,
+    .candidate-evidence,
+    .breakdown,
+    .action-row + .action-row
+  ) {
+  border-color: var(--border);
+}
+.workspace-theme
+  :is(table, .prose-output, .journal-text, .record p, .message p) {
+  color: var(--ink);
+}
+.workspace-theme .button {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  min-height: 42px;
+  padding: 10px 16px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  box-shadow: none;
+  white-space: normal;
+}
+.workspace-theme .button:hover {
+  filter: brightness(0.94);
+  background: var(--accent);
+  box-shadow: none;
+}
+.workspace-theme .button.secondary {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--border);
+}
+.workspace-theme .button.secondary:hover {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.workspace-theme .button.text {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+}
+.workspace-theme .button.danger {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.workspace-theme .icon-button {
+  color: var(--muted);
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 9px;
+}
+.workspace-theme .icon-button:hover {
+  color: var(--ink);
+  background: var(--tint);
+}
+.workspace-theme
+  :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.workspace-theme :is(input, textarea, select) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border);
+  border-radius: 9px;
+  font-size: 14px;
+  min-height: 44px;
+  color-scheme: light;
+}
+.workspace-theme :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+.workspace-theme input[type="checkbox"] {
+  accent-color: var(--accent);
+  min-height: auto;
+}
+.workspace-theme .field > span {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.workspace-theme
+  :is(
+    .upload-box,
+    .callout,
+    .review-banner,
+    .answer,
+    .gmail-setup,
+    .resume-preview,
+    pre,
+    .companion-strip,
+    .handoff,
+    .ai-brief,
+    .chat-result-panel
+  ) {
+  background: var(--tint);
+  color: var(--ink);
+  border-color: var(--border);
+  border-radius: 12px;
+}
+.workspace-theme .upload-box {
+  padding: 26px 18px;
+}
+.workspace-theme .callout.warning {
+  background: var(--warm-bg);
+  color: var(--warm);
+  border-color: var(--border);
+}
+.workspace-theme
+  :is(
+    .callout a,
+    summary,
+    .ai-brief summary,
+    .source-link,
+    .action-row,
+    .companion-star
+  ) {
+  color: var(--accent);
+}
+.workspace-theme summary {
+  padding-block: 8px;
+}
+.workspace-theme :is(.badge, .count, .skill-chips span) {
+  background: var(--surface-raised);
+  color: var(--muted);
+  border-color: var(--border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 11px;
+}
+.workspace-theme :is(.badge.mint, .signal-badge.positive, .notice) {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--border);
+}
+.workspace-theme :is(.badge.warm, .signal-badge) {
+  background: var(--warm-bg);
+  color: var(--warm);
+  border-color: var(--border);
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+.workspace-theme .badge.purple {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--border);
+}
+.workspace-theme .error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.workspace-theme .empty-symbol {
+  background: var(--tint);
+  color: var(--accent);
+}
+.workspace-theme :is(.week-grid > div, .timer, .tabs) {
+  background: var(--surface-raised);
+  color: var(--muted);
+  border-color: var(--border);
+  border-radius: 10px;
+}
+.workspace-theme .week-grid .weekend {
+  background: var(--tint);
+  border-color: var(--border);
+}
+.workspace-theme
+  :is(
+    .week-grid strong,
+    .money-total,
+    .stat-card strong,
+    .radar-metrics strong,
+    .radar-focus strong
+  ) {
+  color: var(--ink);
+  font-family: inherit;
+}
+.workspace-theme .tabs {
+  padding: 5px;
+}
+.workspace-theme .tabs button {
+  color: var(--muted);
+  min-height: 38px;
+  border-radius: 7px;
+}
+.workspace-theme .tabs button.selected {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 4px #00000009;
+}
+.workspace-theme .bar-track {
+  background: var(--tint);
+}
+.workspace-theme .bar-track > div {
+  background: var(--accent);
+}
+.workspace-theme .modal-backdrop {
+  background: #101d26aa;
+  backdrop-filter: blur(5px);
+}
+.workspace-theme .modal {
+  background: var(--surface);
+  border-color: var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 30px 100px #0004;
+}
+.workspace-theme .radar-metrics > div {
+  border-color: var(--border);
+  padding: 23px;
+}
+.workspace-theme .radar-metrics strong {
+  font-weight: 500;
+}
+.workspace-theme .radar-tabs {
+  border-color: var(--border);
+  gap: 24px;
+  overflow-x: auto;
+}
+.workspace-theme .radar-tabs button {
+  color: var(--muted);
+  white-space: nowrap;
+  min-height: 44px;
+  font-size: 13px;
+}
+.workspace-theme .radar-tabs button.selected {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.workspace-theme .radar-search {
+  background: var(--surface);
+  border-color: var(--border);
+  border-radius: 12px;
+  padding: 6px 14px;
+  color: var(--muted);
+}
+.workspace-theme .radar-search :is(input, select) {
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  border-color: var(--border);
+}
+.workspace-theme .radar-search:focus-within {
+  border-color: var(--accent);
+}
+.workspace-theme .candidate-card {
+  padding: 26px;
+}
+.workspace-theme .candidate-card:hover {
+  border-color: var(--accent);
+}
+.workspace-theme .candidate-company > span:first-child {
+  background: var(--tint);
+  border-color: var(--border);
+  color: var(--accent);
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+}
+.workspace-theme .candidate-salary {
+  color: var(--accent);
+  font-size: 14px;
+}
+.workspace-theme .candidate-actions {
+  flex-wrap: wrap;
+}
+.workspace-theme :is(.source-link, .candidate-actions .button) {
+  font-size: 12px;
+}
+.workspace-theme .skill-chips .unknown {
+  color: var(--muted);
+  border-color: var(--border);
+}
+.workspace-theme .source-status-row > span:last-child {
+  color: var(--accent);
+  font-size: 10px;
+}
+.workspace-theme .action-row:hover {
+  background: var(--tint);
+}
+.workspace-theme .action-row strong {
+  font-size: 13px;
+}
+.workspace-theme .companion-strip p {
+  color: var(--muted);
+}
+.workspace-theme .chat-header strong {
+  color: var(--accent);
+  font-family: inherit;
+  letter-spacing: 2px;
+}
+.workspace-theme .chat-welcome {
+  padding-block: 30px;
+}
+.workspace-theme .chat-welcome h2 {
+  font-size: 32px;
+}
+.workspace-theme .prompt-grid button {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--accent);
+  font-size: 12px;
+  border-radius: 12px;
+}
+.workspace-theme .prompt-grid button:hover {
+  background: var(--tint);
+}
+.workspace-theme .message > div {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  border-radius: 14px;
+}
+.workspace-theme .message.user > div {
+  background: var(--tint);
+}
+.workspace-theme .message-avatar {
+  color: var(--accent);
+}
+.workspace-theme .message.user .message-avatar {
+  background: var(--tint);
+  color: var(--accent);
+}
+.workspace-theme .chat-composer {
+  background: var(--surface);
+  border-color: var(--border);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.workspace-theme .chat-composer button {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.workspace-theme footer,
+.workspace-theme footer span {
+  color: var(--muted);
+  border-color: var(--border);
+  font-family: inherit;
+  font-size: 11px;
+}
+.navigation-scrim {
+  display: none;
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .workspace-theme {
+    --sidebar-width: 205px;
+  }
+  .workspace-theme main {
+    padding: 24px;
+  }
+  .workspace-theme :is(.candidate-grid, .source-layout) {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .navigation-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    background: #09090fa8;
+    border: 0;
+    backdrop-filter: blur(3px);
+  }
+  .workspace-theme .main-shell {
+    margin-left: 0;
+    width: 100%;
+  }
+  .workspace-theme .sidebar {
+    width: 250px;
+  }
+  .workspace-theme main {
+    padding: 20px 18px;
+  }
+  .workspace-theme .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: 62px;
+  }
+  .workspace-theme .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .workspace-theme :is(.panel.padded, .candidate-card) {
+    padding: 20px;
+  }
+  .workspace-theme :is(.candidate-grid, .source-layout) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-theme .radar-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workspace-theme .radar-metrics > div {
+    padding: 18px;
+  }
+  .workspace-theme .radar-metrics > div:nth-child(2) {
+    border-right: 0;
+  }
+  .workspace-theme .radar-metrics > div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--border);
+  }
+  .workspace-theme .radar-toolbar {
+    flex-wrap: wrap;
+  }
+  .workspace-theme .radar-tabs {
+    gap: 20px;
+  }
+  .workspace-theme :is(.button, .icon-button, .tabs button) {
+    min-height: 44px;
+  }
+  .workspace-theme
+    :is(input, select, textarea, .radar-search input, .radar-search select) {
+    font-size: 16px;
+  }
+  .workspace-theme .two-columns > *,
+  .workspace-theme .form-grid > * {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-theme * {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}

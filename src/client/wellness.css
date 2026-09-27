@@ -1,0 +1,1014 @@
+.wellness {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.journey-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+  flex-wrap: wrap;
+}
+.journey-tabs {
+  display: flex;
+  gap: 3px;
+  overflow: auto;
+  max-width: 100%;
+}
+.journey-tabs button {
+  padding: 9px 12px;
+  min-height: 39px;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.journey-tabs button.selected {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 650;
+}
+.journey-date {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.journey-date button {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 34px;
+}
+.workspace-theme .journey-date input {
+  font-size: 12px;
+  min-height: 34px;
+  width: 144px;
+  padding: 5px 9px;
+  background: transparent;
+}
+.journey-kicker {
+  font-size: 9px;
+  letter-spacing: 1.8px;
+  font-weight: 650;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.journey-kicker > span {
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.journey-hero {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  min-height: 290px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 38px 40px;
+  background: linear-gradient(115deg, var(--tint), var(--surface-raised));
+}
+.journey-hero > div:first-child {
+  position: relative;
+  z-index: 1;
+  max-width: 600px;
+}
+.workspace-theme .journey-hero h2 {
+  font-size: clamp(28px, 3.15vw, 46px);
+  font-weight: 450;
+  letter-spacing: -1.7px;
+  margin: 15px 0 16px;
+  line-height: 1.14;
+}
+.journey-hero h2 em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+.journey-hero p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.85;
+  max-width: 440px;
+}
+.journey-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  margin-top: 24px;
+}
+.journey-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 550;
+  padding: 8px 0;
+  white-space: nowrap;
+}
+.journey-link:hover {
+  text-decoration: underline;
+}
+.coastal-art {
+  position: relative;
+  width: 265px;
+  flex-shrink: 0;
+  align-self: center;
+  height: 220px;
+  margin-left: 15px;
+}
+.art-orbit {
+  position: absolute;
+  width: 225px;
+  height: 225px;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  border-radius: 50%;
+  left: 10px;
+  top: -10px;
+}
+.art-orbit:before {
+  content: "";
+  position: absolute;
+  inset: 17px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: 50%;
+}
+.art-bowl {
+  position: absolute;
+  width: 172px;
+  height: 172px;
+  top: 20px;
+  left: 39px;
+  border-radius: 50%;
+  background: #f6f0df;
+  border: 12px solid #fffcf0;
+  box-shadow:
+    3px 13px 25px #37452c26,
+    inset 0 0 0 1px #ded7c8;
+  transform: rotate(-20deg);
+}
+.art-bowl > span {
+  position: absolute;
+  border-radius: 50%;
+  background: repeating-linear-gradient(35deg, #698752 0 4px, #87a164 5px 8px);
+  width: 75px;
+  height: 65px;
+  left: 14px;
+  top: 23px;
+}
+.art-bowl > span:nth-child(2) {
+  background: repeating-linear-gradient(100deg, #ddad63 0 3px, #eed2a4 4px 8px);
+  width: 58px;
+  height: 72px;
+  left: 77px;
+  top: 20px;
+}
+.art-bowl > span:nth-child(3) {
+  background: repeating-linear-gradient(65deg, #ecddb6 0 2px, #faf0d9 3px 5px);
+  width: 85px;
+  height: 59px;
+  left: 29px;
+  top: 81px;
+}
+.art-bowl > i {
+  position: absolute;
+  background: #d87f52;
+  width: 27px;
+  height: 27px;
+  border: 4px solid #edb780;
+  border-radius: 50%;
+  left: 95px;
+  top: 96px;
+}
+.art-bowl > b {
+  position: absolute;
+  background: #97b264;
+  width: 27px;
+  height: 27px;
+  border: 4px solid #c5d28e;
+  border-radius: 50%;
+  left: 17px;
+  top: 79px;
+}
+.art-leaf {
+  position: absolute;
+  width: 70px;
+  height: 30px;
+  background: #81936d;
+  border-radius: 0 100% 0 100%;
+  transform: rotate(-32deg);
+  top: 4px;
+  right: 5px;
+}
+.art-leaf.leaf-two {
+  transform: rotate(30deg);
+  top: 35px;
+  right: -5px;
+  background: #a5b38b;
+}
+.art-leaf.leaf-three {
+  transform: rotate(15deg);
+  top: 160px;
+  left: 0;
+  background: #a7b492;
+}
+.art-caption {
+  position: absolute;
+  bottom: -13px;
+  left: 34px;
+  letter-spacing: 2px;
+  font-size: 7px;
+  color: var(--muted);
+}
+.journey-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.journey-summary > button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: left;
+}
+.summary-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  background: var(--tint);
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.journey-summary > button > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.journey-summary small {
+  font-size: 11px;
+}
+.journey-summary strong {
+  font-size: 22px;
+  font-weight: 500;
+  display: block;
+  line-height: 1.4;
+}
+.journey-summary em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.journey-columns {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.journey-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 25px;
+  min-width: 0;
+}
+.journey-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+.journey-card-heading h2 {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+.journey-card-heading > svg {
+  color: var(--muted);
+}
+.journey-card-heading .journey-kicker {
+  font-size: 8px;
+}
+.weight-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.weight-stats > div > span {
+  font-size: 10px;
+  color: var(--muted);
+}
+.weight-stats strong {
+  font-size: 28px;
+  font-weight: 450;
+  display: block;
+  letter-spacing: -1px;
+}
+.weight-stats small {
+  display: inline;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.weight-chart {
+  margin: 19px 0 4px;
+}
+.weight-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.weight-chart text {
+  font-size: 10px;
+  fill: var(--muted);
+}
+.chart-grid {
+  stroke: var(--border);
+  stroke-dasharray: 3 4;
+}
+.chart-goal {
+  stroke: var(--warm);
+  stroke-dasharray: 5 5;
+}
+.chart-fill {
+  fill: var(--tint);
+  opacity: 0.6;
+}
+.chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.chart-point {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.journey-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 13px;
+  margin-top: 15px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--muted);
+}
+.journey-empty {
+  padding: 35px 15px;
+  text-align: center;
+  color: var(--accent);
+}
+.journey-empty h3 {
+  font-size: 16px;
+  margin: 14px 0 9px;
+}
+.journey-empty p {
+  max-width: 440px;
+  margin: 0 auto;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.journey-timeline > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.journey-timeline > div:last-child {
+  border: 0;
+}
+.journey-timeline time {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.journey-timeline strong {
+  font-size: 12px;
+  font-weight: 550;
+}
+.journey-timeline small {
+  font-size: 10px;
+}
+.journey-timeline .journey-link {
+  margin-left: auto;
+}
+.journey-timeline .is-done strong {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.journey-check {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.journey-check[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.kitchen-note {
+  display: flex;
+  gap: 19px;
+  align-items: center;
+  background: var(--surface-raised);
+}
+.kitchen-note h3 {
+  margin-bottom: 5px;
+  font-size: 17px;
+}
+.kitchen-note p {
+  font-size: 12px;
+  margin: 0;
+  color: var(--muted);
+}
+.kitchen-note .journey-link {
+  margin-left: auto;
+}
+.kitchen-note .journey-kicker {
+  font-size: 8px;
+}
+.section-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.section-intro h2 {
+  font-size: 23px;
+  margin-bottom: 8px;
+  letter-spacing: -0.7px;
+}
+.section-intro p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+.section-intro > input {
+  max-width: 260px;
+}
+.meal-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+}
+.meal-card {
+  padding: 20px;
+}
+.meal-card h2 {
+  font-size: 18px;
+}
+.meal-card .journey-card-heading {
+  margin-bottom: 15px;
+}
+.meal-card .journey-kicker {
+  margin: 0;
+}
+.meal-card p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.meal-unplanned {
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+}
+.meal-unplanned h3 {
+  font-size: 14px;
+  margin: 18px 0;
+  line-height: 1.7;
+}
+.meal-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 15px;
+}
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: start;
+}
+.recipe-card {
+  padding: 0;
+  overflow: hidden;
+}
+.recipe-art {
+  height: 155px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: #eae5d3;
+  color: #7d795b;
+  overflow: hidden;
+}
+.recipe-art.sage {
+  background: #e0e7d4;
+  color: #4e7249;
+}
+.recipe-art.clay {
+  background: #ecd9c9;
+  color: #9e6248;
+}
+.recipe-art > span {
+  position: absolute;
+  bottom: 13px;
+  left: 18px;
+  letter-spacing: 1.5px;
+  font-size: 7px;
+}
+.recipe-plate {
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fffcf0aa;
+  border: 9px solid #fffcf090;
+  box-shadow: 0 7px 15px #4e452610;
+  transform: rotate(-20deg);
+}
+.recipe-body {
+  padding: 22px;
+}
+.recipe-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.recipe-meta > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.recipe-body h2 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.recipe-body p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.recipe-body details {
+  font-size: 12px;
+  margin: 15px 0;
+}
+.recipe-body summary {
+  cursor: pointer;
+}
+.recipe-body li {
+  margin-block: 7px;
+  line-height: 1.7;
+}
+.recipe-body .button {
+  width: 100%;
+  margin-top: 8px;
+}
+.meal-card .recipe-art {
+  border-radius: 9px;
+  height: 90px;
+  margin-bottom: 20px;
+}
+.grocery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  align-items: start;
+}
+.journey-rows > div {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--border);
+}
+.journey-rows > div:first-child {
+  padding-top: 0;
+}
+.journey-rows > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.journey-rows > div > span:not(.pantry-status):first-of-type,
+.journey-rows > div > .pantry-status + span {
+  flex: 1;
+  min-width: 0;
+}
+.journey-rows strong {
+  font-size: 13px;
+  font-weight: 550;
+}
+.journey-rows small {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.item-name {
+  text-transform: capitalize;
+}
+.journey-rows .badge {
+  flex: 0 0 auto !important;
+}
+.pantry-status {
+  color: var(--accent);
+  background: var(--tint);
+  width: 37px;
+  height: 37px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.pantry-status.low {
+  color: var(--warm);
+  background: var(--warm-bg);
+}
+.journey-editor {
+  border-color: var(--accent);
+  scroll-margin-top: 90px;
+}
+.journey-editor fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.journey-editor .form-grid {
+  margin-bottom: 22px;
+}
+.journey-checkbox {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.journey-checkbox input {
+  width: 16px;
+  height: 16px;
+}
+.preference-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-bottom: 30px;
+}
+.preference-grid strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.journey-assistant {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 25px;
+  margin-top: 4px;
+}
+.assistant-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 19px;
+}
+.assistant-spark {
+  color: var(--accent);
+}
+.assistant-heading h3 {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+.assistant-heading p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+.assistant-label {
+  margin-left: auto;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+.journey-prompts {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.journey-prompts button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 36px;
+}
+.journey-prompts button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.journey-chat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.workspace-theme .journey-chat input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  flex: 1;
+  min-width: 0;
+}
+.journey-chat button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.journey-assistant > small {
+  font-size: 10px;
+  margin-top: 10px;
+}
+.journey-reply {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 17px;
+  margin-bottom: 17px;
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+.design-editorial .journey-hero {
+  border-radius: 2px;
+  border-color: var(--border);
+}
+.design-editorial .journey-columns {
+  grid-template-columns: 1fr;
+}
+.design-editorial .weight-chart {
+  max-width: 750px;
+  margin-inline: auto;
+}
+.design-editorial .journey-summary > button {
+  border-width: 0 0 1px;
+  background: transparent;
+}
+.design-editorial .journey-timeline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 25px;
+}
+.design-midnight .journey-hero {
+  min-height: 250px;
+  padding: 30px;
+}
+.design-midnight .journey-summary > button {
+  padding: 16px;
+}
+.design-midnight .recipe-art {
+  filter: brightness(0.8) saturate(0.7);
+}
+.design-midnight .coastal-art {
+  opacity: 0.8;
+}
+.design-midnight .journey-columns {
+  grid-template-columns: 1.4fr 1fr;
+}
+@media (max-width: 1200px) {
+  .meal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journey-summary > button {
+    padding: 16px 12px;
+    gap: 10px;
+  }
+  .journey-summary > button > svg {
+    display: none;
+  }
+  .coastal-art {
+    width: 220px;
+    transform: scale(0.85);
+    transform-origin: center;
+  }
+  .journey-hero {
+    padding: 30px;
+  }
+  .recipe-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1000px) {
+  .journey-columns,
+  .design-midnight .journey-columns {
+    grid-template-columns: 1fr;
+  }
+  .coastal-art {
+    position: absolute;
+    right: 0;
+    opacity: 0.35;
+  }
+  .journey-hero p {
+    max-width: 370px;
+  }
+  .journey-hero > div:first-child {
+    max-width: 100%;
+  }
+  .journey-summary {
+    gap: 10px;
+  }
+  .journey-summary .summary-icon {
+    display: none;
+  }
+  .grocery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .wellness {
+    gap: 19px;
+  }
+  .journey-hero {
+    padding: 27px 23px;
+    min-height: 285px;
+  }
+  .workspace-theme .journey-hero h2 {
+    font-size: 36px;
+    max-width: 250px;
+  }
+  .journey-hero p {
+    max-width: 270px;
+  }
+  .coastal-art {
+    right: -100px;
+    top: 26px;
+    opacity: 0.2;
+  }
+  .journey-hero-actions {
+    gap: 13px;
+    flex-wrap: wrap;
+  }
+  .journey-hero-actions .journey-link {
+    font-size: 11px;
+  }
+  .journey-summary {
+    gap: 7px;
+  }
+  .journey-summary > button {
+    padding: 12px 9px;
+    align-items: start;
+  }
+  .journey-summary small {
+    font-size: 9px;
+    line-height: 1.5;
+    min-height: 28px;
+  }
+  .journey-summary strong {
+    font-size: 20px;
+    margin-top: 4px;
+  }
+  .journey-summary em {
+    display: block;
+    font-size: 9px;
+  }
+  .journey-card {
+    padding: 20px;
+  }
+  .journey-card-heading h2 {
+    font-size: 17px;
+  }
+  .weight-stats strong {
+    font-size: 24px;
+  }
+  .weight-stats > div > span {
+    font-size: 9px;
+  }
+  .journey-tabs button {
+    padding: 9px 11px;
+  }
+  .journey-tabs {
+    width: 100%;
+  }
+  .journey-date {
+    margin-left: auto;
+  }
+  .journey-date button {
+    min-height: 40px;
+  }
+  .kitchen-note {
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 13px;
+  }
+  .kitchen-note > div:nth-child(2) {
+    flex: 1;
+  }
+  .kitchen-note .journey-link {
+    margin-left: 56px;
+  }
+  .section-intro {
+    align-items: start;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .section-intro > input {
+    max-width: 100%;
+  }
+  .recipe-grid,
+  .meal-grid {
+    grid-template-columns: 1fr;
+  }
+  .meal-unplanned {
+    min-height: 170px;
+  }
+  .journey-rows > div {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .journey-rows > div > .pantry-status + span {
+    flex-basis: 55%;
+  }
+  .journey-rows .journey-link {
+    min-height: 40px;
+  }
+  .preference-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .journey-assistant {
+    padding: 19px;
+  }
+  .assistant-label {
+    display: none;
+  }
+  .journey-prompts {
+    gap: 7px;
+  }
+  .journey-prompts button {
+    font-size: 10px;
+    min-height: 40px;
+  }
+  .assistant-heading p {
+    font-size: 11px;
+  }
+  .design-editorial .journey-timeline {
+    grid-template-columns: 1fr;
+  }
+  .journey-card-foot {
+    align-items: start;
+  }
+  .journey-card-foot > span {
+    max-width: 50%;
+  }
+}

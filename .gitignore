@@ -1,0 +1,12 @@
+node_modules/
+dist/
+private/
+.env
+*.sqlite*
+*.astra-backup
+.venv/
+.DS_Store
+test-results/
+playwright-report/
+
+*.homer-backup

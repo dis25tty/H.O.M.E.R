@@ -1,0 +1,524 @@
+.home-violet {
+  --green: #a98cff;
+  --border: #292647;
+  --muted: #8e91ad;
+  min-height: 100vh;
+  color: #eceaf7;
+  background: #050611;
+}
+
+.home-violet .sidebar {
+  background: rgba(6, 7, 18, 0.96);
+  border-color: rgba(148, 126, 236, 0.2);
+}
+
+.home-violet .brand,
+.home-violet h1,
+.home-violet h2,
+.home-violet h3 {
+  color: #f1effb;
+}
+
+.home-violet .brand-mark {
+  color: #b49aff;
+  text-shadow: 0 0 22px rgba(151, 117, 255, 0.58);
+}
+
+.home-violet .brand-sub,
+.home-violet .workspace-label,
+.home-violet .local-status small,
+.home-violet .user-box small {
+  color: #777b9c;
+}
+
+.home-violet .nav-item {
+  color: #999dbb;
+}
+
+.home-violet .nav-item:hover {
+  color: #ece8ff;
+  background: rgba(124, 97, 216, 0.12);
+}
+
+.home-violet .nav-item.active {
+  color: #e7deff;
+  border-color: rgba(157, 132, 242, 0.32);
+  background: linear-gradient(90deg, rgba(103, 75, 196, 0.34), rgba(41, 34, 82, 0.42));
+  box-shadow: inset 2px 0 #a98cff;
+}
+
+.home-violet .nav-dot,
+.home-violet .status-dot {
+  background: #ac92ff;
+  box-shadow: 0 0 10px rgba(172, 146, 255, 0.68);
+}
+
+.home-violet .local-status,
+.home-violet .user-box {
+  color: #bbbcd0;
+  border-color: rgba(143, 125, 220, 0.18);
+}
+
+.home-violet .avatar {
+  color: #f5f1ff;
+  background: linear-gradient(145deg, #7257c8, #302957);
+  border-color: rgba(169, 140, 255, 0.48);
+}
+
+.home-violet .topbar {
+  background: rgba(6, 7, 18, 0.86);
+  border-color: rgba(139, 120, 218, 0.17);
+}
+
+.home-violet .home-page {
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(68, 47, 139, 0.2), transparent 56%),
+    #050611;
+}
+
+.home-violet .ambient-input {
+  background: rgba(12, 13, 31, 0.9);
+  border-color: rgba(139, 116, 225, 0.45);
+}
+
+.home-violet .ambient-input button {
+  background: #201d3d;
+  color: #b8aaea;
+}
+
+.home-violet .ambient-input button:last-child {
+  color: #100e23;
+  background: #b6a5ff;
+}
+
+.home-violet .daily-detail > summary {
+  color: #9991bb;
+  border-color: rgba(134, 113, 211, 0.2);
+}
+
+.nebula-shell {
+  --green: #aa91ff;
+  --border: rgba(151, 137, 255, 0.22);
+  --muted: #9397b7;
+  --nebula-violet: #9c7cff;
+  --nebula-blue: #74bfff;
+  --nebula-cyan: #6be7ff;
+  min-height: 100vh;
+  background: #050714;
+  color: #eeedfb;
+  isolation: isolate;
+}
+
+.nebula-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(4, 6, 19, 0.98) 0 19%, rgba(5, 7, 21, 0.9) 42%, rgba(5, 6, 18, 0.58) 100%),
+    url("/nova/nebula.png") 70% 10% / cover no-repeat;
+}
+
+.nebula-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 73% 16%, rgba(146, 100, 255, 0.2), transparent 25%),
+    linear-gradient(180deg, rgba(4, 6, 18, 0.12), rgba(3, 5, 15, 0.9));
+}
+
+.nebula-shell .sidebar {
+  background: linear-gradient(180deg, rgba(6, 8, 25, 0.94), rgba(4, 6, 18, 0.88));
+  border-right: 1px solid rgba(157, 139, 255, 0.2);
+  box-shadow: 24px 0 80px rgba(1, 2, 10, 0.22);
+  backdrop-filter: blur(28px) saturate(120%);
+}
+
+.nebula-shell .brand {
+  color: #f5f2ff;
+  letter-spacing: 0.36em;
+}
+
+.nebula-shell .brand-mark {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(182, 168, 255, 0.72);
+  border-radius: 50%;
+  color: #e8ddff;
+  background:
+    radial-gradient(circle at 35% 28%, #d8f5ff 0 5%, #927aff 30%, #17183b 68%);
+  box-shadow: 0 0 28px rgba(128, 98, 255, 0.55), inset 0 0 12px rgba(141, 217, 255, 0.25);
+  text-shadow: 0 0 12px #fff;
+}
+
+.nebula-shell .brand-sub,
+.nebula-shell .workspace-label {
+  color: #797da4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.18em;
+}
+
+.nebula-shell .nav-item {
+  border-radius: 12px;
+  color: #a1a4c6;
+  transition: 160ms ease;
+}
+
+.nebula-shell .nav-item:hover {
+  color: #fff;
+  background: rgba(132, 107, 232, 0.11);
+}
+
+.nebula-shell .nav-item.active {
+  color: #f7f4ff;
+  border-color: rgba(165, 147, 255, 0.24);
+  background: linear-gradient(90deg, rgba(121, 93, 226, 0.34), rgba(74, 67, 144, 0.13));
+  box-shadow: inset 2px 0 #a58cff, 0 0 30px rgba(117, 82, 231, 0.12);
+}
+
+.nebula-shell .nav-item svg,
+.nebula-shell .topbar svg {
+  color: #b7aaff;
+}
+
+.nebula-shell .local-status,
+.nebula-shell .user-box {
+  border-color: rgba(157, 140, 255, 0.18);
+  background: rgba(12, 14, 35, 0.38);
+}
+
+.nebula-shell .status-dot,
+.nebula-shell .nav-dot {
+  background: #75e8df;
+  box-shadow: 0 0 12px rgba(117, 232, 223, 0.7);
+}
+
+.nebula-shell .avatar {
+  border-color: rgba(183, 166, 255, 0.46);
+  background: radial-gradient(circle at 35% 28%, #a58cff, #3e326f 72%);
+  color: #fff;
+}
+
+.nebula-shell .main-shell {
+  background: transparent;
+}
+
+.nebula-shell .design-picker {
+  display: none;
+}
+
+.nebula-shell .topbar {
+  background: rgba(5, 7, 20, 0.58);
+  border-bottom: 1px solid rgba(155, 139, 255, 0.16);
+  backdrop-filter: blur(22px) saturate(125%);
+}
+
+.nebula-shell main:not(.home-page) {
+  background: linear-gradient(180deg, rgba(6, 8, 23, 0.5), rgba(5, 7, 18, 0.84));
+}
+
+.nebula-shell .page-heading .eyebrow {
+  color: #a79ad4;
+  letter-spacing: 0.16em;
+}
+
+.nebula-shell .page-heading h1 {
+  color: #faf8ff;
+  font-weight: 430;
+  letter-spacing: -0.045em;
+}
+
+.nebula-shell .page-heading p,
+.nebula-shell .muted,
+.nebula-shell .fine {
+  color: #9498b8;
+}
+
+.nebula-shell .panel,
+.nebula-shell .stat-card,
+.nebula-shell .record,
+.nebula-shell .job-card,
+.nebula-shell .chat-panel,
+.nebula-shell .review-banner,
+.nebula-shell .callout,
+.nebula-shell .table-wrap,
+.nebula-shell .resume-preview {
+  border-color: rgba(155, 139, 255, 0.22);
+  background:
+    linear-gradient(135deg, rgba(27, 29, 62, 0.78), rgba(9, 12, 30, 0.78));
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.045),
+    0 24px 65px rgba(1, 2, 10, 0.2);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+
+.nebula-shell .panel:hover,
+.nebula-shell .job-card:hover {
+  border-color: rgba(175, 158, 255, 0.36);
+}
+
+.nebula-shell .panel-heading,
+.nebula-shell .panel-footer,
+.nebula-shell .record,
+.nebula-shell th,
+.nebula-shell td {
+  border-color: rgba(153, 139, 231, 0.13);
+}
+
+.nebula-shell .button {
+  border-color: rgba(180, 165, 255, 0.42);
+  background: linear-gradient(135deg, #b5a4ff, #7e70f2);
+  color: #0b0b1c;
+  box-shadow: 0 7px 24px rgba(109, 82, 229, 0.2), inset 0 1px rgba(255,255,255,.38);
+}
+
+.nebula-shell .button:hover {
+  background: linear-gradient(135deg, #c9bbff, #927fff);
+  box-shadow: 0 9px 30px rgba(112, 82, 239, 0.32);
+}
+
+.nebula-shell .button.secondary,
+.nebula-shell .icon-button {
+  color: #d8d2f4;
+  background: rgba(16, 19, 44, 0.72);
+  border-color: rgba(157, 140, 255, 0.27);
+  box-shadow: inset 0 1px rgba(255,255,255,.04);
+}
+
+.nebula-shell input,
+.nebula-shell textarea,
+.nebula-shell select {
+  color: #efedfa;
+  background: rgba(8, 11, 29, 0.78);
+  border-color: rgba(157, 140, 255, 0.25);
+}
+
+.nebula-shell input:focus,
+.nebula-shell textarea:focus,
+.nebula-shell select:focus {
+  border-color: #9e87ff;
+  box-shadow: 0 0 0 3px rgba(135, 105, 245, 0.14);
+}
+
+.nebula-shell .tabs {
+  border-color: rgba(155, 139, 255, 0.18);
+}
+
+.nebula-shell .tabs button {
+  color: #8f93b2;
+}
+
+.nebula-shell .tabs button.selected {
+  color: #e9e4ff;
+  border-color: #aa91ff;
+}
+
+.nebula-shell .bar-track {
+  background: rgba(168, 172, 222, 0.12);
+}
+
+.nebula-shell .bar-track i,
+.nebula-shell .chart-row i {
+  background: linear-gradient(90deg, #6dbdff, #ad8dff);
+  box-shadow: 0 0 14px rgba(143, 112, 255, 0.3);
+}
+
+.nebula-shell .notice {
+  background: rgba(39, 94, 88, 0.35);
+  border-color: rgba(107, 232, 216, 0.3);
+}
+
+.nebula-shell .modal-backdrop {
+  background: rgba(2, 3, 11, 0.78);
+  backdrop-filter: blur(10px);
+}
+
+.nebula-shell .modal {
+  color: #efedfa;
+  background: linear-gradient(145deg, rgba(24, 27, 59, 0.98), rgba(7, 9, 24, 0.98));
+  border: 1px solid rgba(168, 149, 255, 0.38);
+  box-shadow: 0 35px 140px rgba(0, 0, 0, 0.75), 0 0 65px rgba(103, 73, 213, 0.12);
+}
+
+.nebula-shell .home-page {
+  position: relative;
+  background:
+    linear-gradient(90deg, rgba(5, 7, 20, 0.8), rgba(5, 7, 20, 0.18)),
+    radial-gradient(ellipse at 55% 32%, rgba(102, 72, 218, 0.22), transparent 48%);
+}
+
+.nebula-shell .ambient-home {
+  min-height: calc(100vh - 105px);
+  align-items: flex-start;
+  padding: clamp(44px, 8vh, 96px) clamp(34px, 6vw, 92px) 56px;
+  overflow: hidden;
+}
+
+.nebula-shell .ambient-overline {
+  position: absolute;
+  top: 34px;
+  left: clamp(34px, 6vw, 92px);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  color: #b7aadf;
+  text-align: left;
+}
+
+.nebula-shell .ambient-overline span {
+  display: inline;
+  margin-left: 12px;
+  color: #747998;
+}
+
+.nebula-shell .living-orb {
+  position: absolute;
+  right: clamp(20px, 7vw, 105px);
+  top: clamp(50px, 8vh, 100px);
+  width: clamp(270px, 31vw, 470px);
+  height: clamp(270px, 31vw, 470px);
+  opacity: 0.96;
+}
+
+.nebula-shell .orb-body {
+  background:
+    radial-gradient(circle at 35% 27%, rgba(190, 239, 255, 0.9), transparent 35%),
+    radial-gradient(circle at 72% 76%, #8f3bf2, transparent 54%),
+    linear-gradient(145deg, #1b4b83, #111437 55%, #3c176c);
+  box-shadow:
+    inset -35px -40px 65px #05061b,
+    inset 10px 10px 28px rgba(116, 209, 255, 0.38),
+    0 0 75px rgba(120, 79, 239, 0.48);
+}
+
+.nebula-shell .orb-ring {
+  border-color: rgba(170, 147, 255, 0.72);
+  box-shadow: 0 0 15px rgba(136, 109, 255, 0.4);
+}
+
+.nebula-shell .ambient-greeting,
+.nebula-shell .ambient-input,
+.nebula-shell .ambient-suggestions,
+.nebula-shell .ambient-voice,
+.nebula-shell .ambient-status,
+.nebula-shell .ambient-response {
+  width: min(650px, 56%);
+  max-width: 650px;
+  text-align: left;
+  z-index: 2;
+}
+
+.nebula-shell .ambient-greeting {
+  margin-top: clamp(120px, 18vh, 175px);
+}
+
+.nebula-shell .ambient-greeting h1 {
+  font-size: clamp(42px, 5vw, 72px) !important;
+  font-weight: 380;
+  line-height: 1.04;
+  letter-spacing: -0.055em !important;
+  margin: 0;
+}
+
+.nebula-shell .ambient-greeting p {
+  color: #abb0d0;
+  font-size: clamp(14px, 1.3vw, 19px);
+  line-height: 1.55;
+  margin: 18px 0 36px;
+}
+
+.nebula-shell .ambient-input {
+  border-color: rgba(162, 143, 255, 0.46);
+  background: rgba(10, 13, 34, 0.8);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.28), 0 0 40px rgba(94, 67, 201, 0.09);
+  backdrop-filter: blur(18px);
+}
+
+.nebula-shell .ambient-input button:last-child {
+  color: white;
+  background: linear-gradient(145deg, #9f84ff, #6658d4);
+}
+
+.nebula-shell .ambient-suggestions,
+.nebula-shell .ambient-voice {
+  justify-content: flex-start;
+}
+
+.nebula-shell .ambient-suggestions button,
+.nebula-shell .ambient-voice button {
+  color: #969bbc;
+}
+
+.nebula-shell .daily-detail > summary {
+  color: #a59cc9;
+  border-color: rgba(155, 139, 255, 0.17);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nebula-shell::before { animation: nebula-drift 40s ease-in-out infinite alternate; }
+}
+
+@keyframes nebula-drift {
+  to { background-position: 0 0, 68% 12%; }
+}
+
+@media (max-width: 980px) {
+  .nebula-shell .living-orb {
+    right: -55px;
+    opacity: 0.58;
+  }
+  .nebula-shell .ambient-greeting,
+  .nebula-shell .ambient-input,
+  .nebula-shell .ambient-suggestions,
+  .nebula-shell .ambient-voice,
+  .nebula-shell .ambient-status,
+  .nebula-shell .ambient-response { width: min(620px, 74%); }
+}
+
+@media (max-width: 720px) {
+  .nebula-shell::before {
+    background:
+      linear-gradient(180deg, rgba(4, 6, 19, 0.72), rgba(4, 6, 18, 0.97)),
+      url("/nova/nebula.png") 66% top / auto 66vh no-repeat;
+  }
+  .nebula-shell .ambient-home {
+    align-items: center;
+    padding: 34px 18px 95px;
+  }
+  .nebula-shell .ambient-overline {
+    position: static;
+    text-align: center;
+  }
+  .nebula-shell .ambient-overline span {
+    display: block;
+    margin: 9px 0 0;
+  }
+  .nebula-shell .living-orb {
+    position: relative;
+    inset: auto;
+    width: 230px;
+    height: 230px;
+    margin: 28px 0 0;
+    opacity: 1;
+  }
+  .nebula-shell .ambient-greeting {
+    margin-top: 0;
+  }
+  .nebula-shell .ambient-greeting,
+  .nebula-shell .ambient-input,
+  .nebula-shell .ambient-suggestions,
+  .nebula-shell .ambient-voice,
+  .nebula-shell .ambient-status,
+  .nebula-shell .ambient-response {
+    width: 100%;
+    text-align: center;
+  }
+  .nebula-shell .ambient-suggestions,
+  .nebula-shell .ambient-voice { justify-content: center; }
+  .nebula-shell .ambient-greeting h1 { font-size: 39px !important; }
+}
