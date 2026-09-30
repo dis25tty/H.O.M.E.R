@@ -41,8 +41,15 @@ import {
   configureClient,
 } from "./gmail.js";
 import { enqueue } from "./worker.js";
+import { dailyGita, gitaJourney, markGitaRead } from "./gita.js";
+import { gitaTotal } from "../shared/gita.js";
 import { chat, ollama, executeTool } from "./chat.js";
-import { remotive, sourceStatus, boardSchema } from "./connectors.js";
+import {
+  discoverJobs,
+  remotive,
+  sourceStatus,
+  boardSchema,
+} from "./connectors.js";
 import { matchingJobs, careerEvidence } from "./matching.js";
 import { resumeCandidates, confirmResume } from "./resume-review.js";
 import {
@@ -52,17 +59,23 @@ import {
   pantrySet,
   mealSet,
   routineSet,
+  checkSet,
   groceries,
   groceryAdd,
   buyGroceries,
   preferenceSchema,
 } from "./wellness.js";
-export function createApp(s: Store, port = 4317) {
+import { lifeState, submitLifeCheckIn } from "./life.js";
+export function createApp(
+  s: Store,
+  port = 4317,
+  options: { cloud?: boolean; publicOrigin?: string } = {},
+) {
   seed(s);
   const app = express();
   app.disable("x-powered-by");
   const csrf = randomBytes(32).toString("hex");
-  const origin = `http://127.0.0.1:${port}`;
+  const origin = options.publicOrigin || `http://127.0.0.1:${port}`;
   const privateOriginValue = process.env.HOMER_PRIVATE_ORIGIN?.trim();
   let privateOrigin: URL | undefined;
   if (privateOriginValue) {
@@ -89,8 +102,12 @@ export function createApp(s: Store, port = 4317) {
     `http://localhost:${port}`,
     ...(privateOrigin ? [privateOrigin.origin] : []),
   ]);
+  const scriptPolicy =
+    process.env.NODE_ENV === "development"
+      ? "script-src 'self' 'unsafe-inline'"
+      : "script-src 'self'";
   app.use((req, res, next) => {
-    if (!allowedHosts.has(req.headers.host || ""))
+    if (!options.cloud && !allowedHosts.has(req.headers.host || ""))
       return res.status(403).json({ error: "Invalid Host" });
     res.set({
       "X-Content-Type-Options": "nosniff",
@@ -98,7 +115,7 @@ export function createApp(s: Store, port = 4317) {
       "X-Frame-Options": "DENY",
       "Cache-Control": "no-store",
       "Content-Security-Policy":
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        `default-src 'self'; ${scriptPolicy}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`,
     });
     if (
       req.path.startsWith("/api") &&
@@ -106,6 +123,7 @@ export function createApp(s: Store, port = 4317) {
     )
       return res.status(403).json({ error: "Cross-site requests are blocked" });
     if (
+      !options.cloud &&
       !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
       ((req.headers["x-homer-csrf"] || req.headers["x-astra-csrf"]) !== csrf ||
         (req.headers.origin && !allowedOrigins.has(req.headers.origin)))
@@ -169,6 +187,7 @@ export function createApp(s: Store, port = 4317) {
       audit: s.db
         .prepare("SELECT * FROM audit ORDER BY id DESC LIMIT 50")
         .all(),
+      life: lifeState(s),
     });
   });
   app.put("/api/profile", (req, res) => {
@@ -196,6 +215,22 @@ export function createApp(s: Store, port = 4317) {
     invalidateCareerApprovals(s);
     res.json(p);
   });
+  app.get("/api/gita", async (_req, res) => res.json(await dailyGita(s)));
+  app.post("/api/gita/refresh", async (_req, res) => res.json(await dailyGita(s, undefined, undefined, true)));
+  app.post("/api/gita/read", (req, res) => {
+    const {index}=z.object({index:z.number().int().min(0).max(gitaTotal-1)}).parse(req.body);
+    res.json(markGitaRead(s,index));
+  });
+  app.get("/api/gita/history/:index", (req,res) => {
+    const index=z.coerce.number().int().min(0).max(gitaTotal-1).parse(req.params.index);
+    if(index>gitaJourney(s).index)return res.status(400).json({error:"This reading is still ahead of your journey."});
+    res.json({reading:s.setting(`gitaVerse:${index}`,null),note:s.setting(`gitaNote:${index}`,"")});
+  });
+  app.post("/api/gita/note",(req,res)=>{
+    const {index,note}=z.object({index:z.number().int().min(0).max(gitaTotal-1),note:z.string().max(4000)}).parse(req.body);
+    if(index>gitaJourney(s).index)return res.status(400).json({error:"This reading is still ahead of your journey."});
+    s.set(`gitaNote:${index}`,note);res.json({saved:true});
+  });
   app.get("/api/wellness", (req, res) => {
     const date = dateSchema.parse(
       req.query.date ||
@@ -220,6 +255,12 @@ export function createApp(s: Store, port = 4317) {
   );
   app.put("/api/wellness/routine/:id", (req, res) =>
     res.json(routineSet(s, req.body, req.params.id)),
+  );
+  app.post("/api/wellness/checks", (req, res) =>
+    res.json(checkSet(s, req.body)),
+  );
+  app.post("/api/life/checkins", (req, res) =>
+    res.json(submitLifeCheckIn(s, req.body)),
   );
   app.get("/api/wellness/groceries", (req, res) =>
     res.json(groceries(s, dateSchema.parse(req.query.date))),
@@ -306,9 +347,16 @@ export function createApp(s: Store, port = 4317) {
   app.post("/api/resume/:id/confirm", (req, res) =>
     res.json(confirmResume(s, req.params.id, req.body)),
   );
-  app.post("/api/jobs/discover", (_req, res) => {
+  app.post("/api/jobs/discover", async (_req, res) => {
     if (s.setting("profile", defaults).paused)
       throw new Error("Resume background work in Settings to search sources.");
+    if (options.cloud) {
+      const result = await discoverJobs(s);
+      return res.json({
+        result,
+        message: "Public job feeds and configured company boards were checked.",
+      });
+    }
     const existing = s.db
       .prepare(
         "SELECT id FROM tasks WHERE kind='discovery' AND state IN ('pending','running') LIMIT 1",
@@ -329,8 +377,6 @@ export function createApp(s: Store, port = 4317) {
     const job = s.get(req.params.id, "job");
     const fit = evaluate(s, job);
     const evidence = careerEvidence(s);
-    if (!s.setting("profile", defaults).ollama)
-      throw new Error("Enable the local model in Settings.");
     const context =
       s
         .all("memory")
@@ -340,7 +386,20 @@ export function createApp(s: Store, port = 4317) {
         .slice(0, 4500) ||
       s.all("resume")[0]?.text?.slice(0, 4500) ||
       "No career evidence supplied.";
-    const analysis = await ollama([
+    const fallback = [
+      `Evidence-based fit check for ${job.title} at ${job.company} (no AI model needed).`,
+      `Role and location: ${fit.reasons.join("; ")}. ${fit.evidence}`,
+      `Skills supported by your saved resume/facts: ${fit.matched.join(", ") || "No confirmed overlap yet"}.`,
+      `Requirements to verify: ${fit.gaps.join(", ") || "Review the full job description"}.`,
+      !evidence.hasResume && evidence.source === "No career evidence yet"
+        ? "Upload your real master resume to assess your experience and prepare truthful tailored versions."
+        : "Review seniority, work authorization, pay terms and the live listing before deciding to apply.",
+      "This is a screening aid, not a hiring probability or an application.",
+    ].join("\n\n");
+    let analysis = fallback;
+    let source = "Deterministic evidence check; no AI model used";
+    if (!options.cloud && s.setting("profile", defaults).ollama) try {
+      analysis = await ollama([
       {
         role: "system",
         content:
@@ -357,7 +416,11 @@ export function createApp(s: Store, port = 4317) {
           profileSkills: evidence.skills,
         }),
       },
-    ]);
+      ]);
+      source = "Local AI draft grounded in uploaded resume and saved listing";
+    } catch {
+      // The deterministic fit is still useful when Ollama is stopped or offline.
+    }
     s.get(job.id, "job");
     res.json(
       s.put(
@@ -366,8 +429,7 @@ export function createApp(s: Store, port = 4317) {
           ...s.get(job.id, "job"),
           aiBrief: analysis,
           aiBriefAt: now(),
-          aiBriefSource:
-            "Local AI draft grounded in uploaded resume and saved listing",
+          aiBriefSource: source,
         },
         job.id,
       ),
@@ -417,6 +479,13 @@ export function createApp(s: Store, port = 4317) {
       );
     res.json(out);
   });
+  app.post("/api/jobs/:id/decision", (req, res) => {
+    const decision = z.enum(["New", "Accepted", "Rejected"]).parse(req.body.decision);
+    const job = s.get(req.params.id, "job");
+    const updated = s.put("job", { ...job, decision, decidedAt: now() }, job.id);
+    s.audit("job.decision", job.id, decision);
+    res.json(updated);
+  });
   app.post("/api/jobs/:id/prepare", (req, res) =>
     res.json(preparePacket(s, req.params.id)),
   );
@@ -456,8 +525,6 @@ export function createApp(s: Store, port = 4317) {
   );
   app.post("/api/packets/:id/tailor", async (req, res) => {
     const p = s.get(req.params.id, "packet");
-    if (!s.setting("profile", defaults).ollama)
-      throw new Error("Enable the local model in Settings.");
     const facts = p.claims
       .map((c: any) => s.get(c.factId, "memory"))
       .filter(
@@ -465,7 +532,12 @@ export function createApp(s: Store, port = 4317) {
       )
       .slice(0, 12)
       .map((m: any) => ({ id: m.id, text: m.text.slice(0, 500) }));
-    const raw = await ollama(
+    if (!facts.length)
+      throw new Error("Confirm facts from your master resume before tailoring. HOMER will not invent experience.");
+    let raw = "";
+    let usedModel = false;
+    if (!options.cloud && s.setting("profile", defaults).ollama) try {
+      raw = await ollama(
       [
         {
           role: "system",
@@ -497,7 +569,13 @@ export function createApp(s: Store, port = 4317) {
         },
         required: ["paragraphs"],
       },
-    );
+      );
+      usedModel = true;
+    } catch {
+      // Keep a truthful, ranked draft available when the optional model is offline.
+    }
+    if (!usedModel)
+      raw = JSON.stringify({ paragraphs: facts.map((f: any) => ({ text: f.text, factId: f.id })) });
     const parsed = z
       .object({
         paragraphs: z
@@ -531,8 +609,9 @@ export function createApp(s: Store, port = 4317) {
         {
           ...updated,
           rewriteSources: parsed.paragraphs,
-          changeSummary:
-            "Local AI rewrote and selected paragraphs from the cited confirmed facts. Every changed paragraph must be explicitly checked and confirmed as a career fact before approval.",
+          changeSummary: usedModel
+            ? "Local AI rewrote and selected paragraphs from cited confirmed facts. Review every changed claim before approval."
+            : "No AI model was available. This draft only reordered your exact confirmed career facts for this job; no claims were added.",
         },
         p.id,
       ),
@@ -540,13 +619,24 @@ export function createApp(s: Store, port = 4317) {
   });
   app.post("/api/packets/:id/draft-letter", async (req, res) => {
     const p = s.get(req.params.id, "packet");
-    if (!s.setting("profile", defaults).ollama)
-      throw new Error("Enable the local AI model in Settings first.");
     const facts = s
       .all("memory")
       .filter((m) => m.type === "fact" && m.confirmed && m.scope === "career")
       .map((m) => m.text);
-    const draft = await ollama([
+    let draft = [
+      "Dear Hiring Team,",
+      "",
+      `I am interested in the ${p.jobSnapshot.title} opportunity at ${p.jobSnapshot.company}.`,
+      facts.length ? `My confirmed experience includes: ${facts.slice(0, 4).join(" ")}` : "[NEEDS INPUT: confirm relevant experience from your master resume.]",
+      "",
+      "I would welcome the chance to discuss how my experience fits the role. [NEEDS INPUT: add a specific, truthful reason for this company.]",
+      "",
+      "Sincerely,",
+      s.setting("profile", defaults).name,
+    ].join("\n");
+    let usedModel = false;
+    if (!options.cloud && s.setting("profile", defaults).ollama) try {
+      draft = await ollama([
       {
         role: "system",
         content:
@@ -563,13 +653,20 @@ export function createApp(s: Store, port = 4317) {
           facts: facts.slice(0, 12).map((f) => f.slice(0, 500)),
         }),
       },
-    ]);
+      ]);
+      usedModel = true;
+    } catch {
+      // Offer a clearly reviewable template when Ollama cannot be reached.
+    }
     if (s.get(p.id, "packet").version !== p.version)
       throw new Error(
         "The packet changed while drafting. Reopen it and try again.",
       );
     res.json(
-      editPacket(s, p.id, { ...p, coverLetter: draft, coverConfirmed: false }),
+      s.put("packet", {
+        ...editPacket(s, p.id, { ...p, coverLetter: draft, coverConfirmed: false }),
+        coverLetterSource: usedModel ? "Local AI" : "Confirmed-fact template; no AI model used",
+      }, p.id),
     );
   });
   app.post("/api/transactions", (req, res) =>

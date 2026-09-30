@@ -26,7 +26,17 @@ import {
   classify,
 } from "../src/server/gmail.js";
 import { executeTool } from "../src/server/chat.js";
-import { enqueue, runOne, checkin } from "../src/server/worker.js";
+import {
+  enqueue,
+  runOne,
+  checkin,
+  scheduleDailyDiscovery,
+} from "../src/server/worker.js";
+import {
+  emitLifeNotifications,
+  lifeState,
+  submitLifeCheckIn,
+} from "../src/server/life.js";
 import { createBackup, restoreBackup } from "../src/server/backup.js";
 import { encrypt, decrypt, publicHttps } from "../src/server/security.js";
 import { planToday, finishStudy } from "../src/server/learning.js";
@@ -400,6 +410,29 @@ test("pause-all prevents task execution", async (t) => {
     false,
   );
 });
+test("daily discovery is queued once per day and respects pause", (t) => {
+  const s = setup(t);
+  const id = scheduleDailyDiscovery(s, "2026-09-28");
+  assert.equal(id, "discovery:daily:2026-09-28");
+  scheduleDailyDiscovery(s, "2026-09-28");
+  assert.equal(
+    (s.db.prepare("SELECT COUNT(*) AS n FROM tasks WHERE id=?").get(id) as any)
+      .n,
+    1,
+  );
+  s.set("profile", { ...defaults, paused: true });
+  assert.equal(scheduleDailyDiscovery(s, "2026-09-29"), null);
+  assert.equal(
+    (
+      s.db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM tasks WHERE id='discovery:daily:2026-09-29'",
+        )
+        .get() as any
+    ).n,
+    0,
+  );
+});
 test("missed study sessions defer without backlog and attempts schedule revisions", (t) => {
   const s = setup(t);
   planToday(s, "2026-08-01");
@@ -441,6 +474,42 @@ test("quiet hours and reminder limits suppress notification storms", (t) => {
   });
   checkin(s);
   assert.equal(s.all("notification").length, 0);
+});
+test("life engine schedules wake-up notifications once per day", (t) => {
+  const s = setup(t);
+  const at = new Date("2026-09-30T01:30:00.000Z");
+  assert.equal(emitLifeNotifications(s, at).length, 1);
+  assert.equal(emitLifeNotifications(s, at).length, 0);
+  const n = s.all("notification")[0];
+  assert.equal(n.id, "life:2026-09-30:wake-up");
+  assert.equal(n.type, "life");
+  assert.equal(n.route, "Today");
+  assert.match(n.text, /Wake up/);
+  assert.equal(lifeState(s, at).now.kind, "WAKE_UP");
+});
+test("life check-in updates wellness, journal and memory records", (t) => {
+  const s = setup(t);
+  submitLifeCheckIn(s, {
+    date: "2026-09-30",
+    type: "evening",
+    symptoms: "Morning sneezing was high, breathing settled by evening.",
+    medication: true,
+    energy: 3,
+    stress: 4,
+    hunger: 2,
+    mealsFollowed: true,
+    exercised: false,
+    weightKg: 80,
+    reflection: "Worked through the day and kept meals mostly on track.",
+  });
+  const checks = s.all("wellness-check");
+  assert.ok(checks.some((row) => row.key === "life:medication" && row.done));
+  assert.ok(checks.some((row) => row.key === "life:meals-followed" && row.done));
+  assert.ok(checks.some((row) => row.key === "life:exercised" && !row.done));
+  assert.equal(s.all("journal")[0].mood, "Okay");
+  assert.equal(s.all("weight")[0].kg, 80);
+  assert.match(s.all("memory")[0].text, /sneezing/);
+  assert.equal(lifeState(s, new Date("2026-09-30T13:00:00.000Z")).health.medicationLogged, true);
 });
 test("credential ciphertext is authenticated; SSRF destinations blocked", () => {
   const key = Buffer.alloc(32, 7);
@@ -850,6 +919,53 @@ test("returning home and low energy use the model when enabled", async (t) => {
     "TEST model response to your actual message.",
   );
   assert.equal(calls, 2);
+});
+test("placeholder replies retry without tools and subsequent conversation still responds", async (t) => {
+  const { chat } = await import("../src/server/chat.js");
+  const s = setup(t);
+  s.set("profile", { ...defaults, ollama: true });
+  s.put("chat", { role: "assistant", text: "none" });
+  const old = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = old;
+  });
+  const replies = [
+    "none",
+    "Good morning! How are you today?",
+    "Glad to hear it.",
+    "",
+    "null",
+  ];
+  let calls = 0;
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(String(options?.body));
+    assert.ok(
+      !body.messages.some(
+        (m: any) => m.role === "assistant" && m.content === "none",
+      ),
+    );
+    return new Response(
+      JSON.stringify({
+        message: {
+          content: JSON.stringify({
+            reply: replies[calls++],
+            tool: "none",
+            args: {},
+          }),
+        },
+      }),
+    );
+  };
+  assert.equal(
+    (await chat(s, "Good morning")).reply,
+    "Good morning! How are you today?",
+  );
+  assert.equal((await chat(s, "I'm doing well")).reply, "Glad to hear it.");
+  assert.match(
+    (await chat(s, "Tell me something interesting")).reply,
+    /couldn’t generate a usable reply/,
+  );
+  assert.equal(calls, 5);
 });
 test("Desktop OAuth JSON is encrypted, scoped read-only and rejects service accounts", async (t) => {
   const { configureClient, authStart, oauthClient, clientConfigured } =

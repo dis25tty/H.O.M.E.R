@@ -3,6 +3,8 @@ import { Store, now, localDate } from "./db.js";
 import { syncGmail } from "./gmail.js";
 import { discoverJobs } from "./connectors.js";
 import { planToday } from "./learning.js";
+import { dailyGita } from "./gita.js";
+import { emitLifeNotifications } from "./life.js";
 export function enqueue(
   s: Store,
   kind: string,
@@ -109,6 +111,12 @@ export function checkin(s: Store) {
     route: "Chat",
   });
 }
+export function scheduleDailyDiscovery(s: Store, date: string) {
+  if (s.setting("profile", { paused: false }).paused) return null;
+  const id = "discovery:daily:" + date;
+  enqueue(s, "discovery", { scheduled: true, date }, now(), id);
+  return id;
+}
 export function startWorker(s: Store) {
   let busy = false;
   const tick = async () => {
@@ -120,6 +128,9 @@ export function startWorker(s: Store) {
         s.setting("profile", { timezone: "Asia/Kolkata" }).timezone,
       );
       enqueue(s, "daily", {}, now(), "daily:" + date);
+      enqueue(s, "gita", {}, now(), "gita:" + date);
+      scheduleDailyDiscovery(s, date);
+      emitLifeNotifications(s);
       const slot = Math.floor(Date.now() / 900000);
       if (
         s.setting("gmail", { enabled: false }).enabled &&
@@ -136,6 +147,10 @@ export function startWorker(s: Store) {
         .filter((m) => m.expiresAt && m.expiresAt < now()))
         s.remove(memory.id);
       await runOne(s, {
+        gita: async () => {
+          const state=await dailyGita(s);
+          if(state.error)throw new Error(state.error);
+        },
         discovery: async () => {
           await discoverJobs(s);
         },

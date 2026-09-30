@@ -1,5 +1,7 @@
 import { GmailSetup } from "./gmail-setup";
 import { AmbientHome } from "./ambient";
+import { LifeReminders } from "./life-dashboard";
+import { SpiritualReminders } from "./spiritual";
 import "./ambient.css";
 import React, { useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -35,9 +37,10 @@ import {
   CheckCircle2,
   AlertCircle,
   Leaf,
-  Palette,
   Volume2,
   VolumeX,
+  Mic,
+  MicOff,
 } from "lucide-react";
 import { api } from "./api";
 import "./style.css";
@@ -46,12 +49,11 @@ import "./workspace.css";
 import "./designs.css";
 import { DesignPicker, readDesigns, type Design } from "./designs";
 import { Wellness } from "./wellness";
-import { DesignGallery } from "./design-gallery";
-import { ConceptGallery } from "./concepts";
-import { Explorations } from "./explorations";
-import { Nova } from "./nova";
 import "./nebula-theme.css";
 import { saveVoiceEnabled, speakReply, voiceEnabled } from "./voice";
+import { useConversationVoice } from "./use-conversation-voice";
+import { AuthGate } from "./auth";
+import { cloudEnabled, supabase } from "./supabase";
 import {
   Core,
   ResumeReview,
@@ -71,7 +73,6 @@ const navigation = [
   ["Journal", NotebookPen],
   ["Memory", Brain],
   ["Settings", Settings],
-  ["Templates", Palette],
 ] as const;
 const currencies = [
   "INR",
@@ -234,6 +235,88 @@ function Text({
     </Field>
   );
 }
+function JournalDictation() {
+  const [text, setText] = useState("");
+  const [listening, setListening] = useState(false);
+  const [message, setMessage] = useState("");
+  const recognition = useRef<any>(null);
+  const base = useRef("");
+  const supported =
+    typeof window !== "undefined" &&
+    !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+
+  useEffect(() => () => recognition.current?.abort(), []);
+
+  const toggle = () => {
+    if (listening) {
+      recognition.current?.stop();
+      return;
+    }
+    const Speech = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!Speech) {
+      setMessage("Voice dictation is unavailable in this browser. You can still type your entry.");
+      return;
+    }
+    const instance = new Speech();
+    recognition.current = instance;
+    base.current = text.trim();
+    instance.lang = "en-IN";
+    instance.continuous = true;
+    instance.interimResults = true;
+    instance.onstart = () => {
+      setListening(true);
+      setMessage("Listening. Review your words before saving.");
+    };
+    instance.onresult = (event: any) => {
+      const spoken = Array.from(event.results as ArrayLike<any>)
+        .map((result: any) => String(result[0].transcript).trim())
+        .join(" ")
+        .trim();
+      setText([base.current, spoken].filter(Boolean).join(" "));
+    };
+    instance.onerror = (event: any) => {
+      if (event.error !== "aborted") setMessage(`Microphone: ${event.error}. You can still type.`);
+    };
+    instance.onend = () => {
+      setListening(false);
+      recognition.current = null;
+    };
+    try {
+      instance.start();
+    } catch {
+      setMessage("Could not start the microphone. Check browser permission and try again.");
+    }
+  };
+
+  return (
+    <div className="field journal-dictation">
+      <div className="journal-dictation-heading">
+        <label htmlFor="journal-entry-text">What’s on your mind?</label>
+        <button
+          type="button"
+          className="journal-mic-button"
+          onClick={toggle}
+          aria-label={listening ? "Stop journal dictation" : "Dictate journal entry"}
+          aria-pressed={listening}
+          title={listening ? "Stop dictation" : "Dictate instead of typing"}
+          disabled={!supported}
+        >
+          {listening ? <MicOff size={17} /> : <Mic size={17} />}
+          <span>{listening ? "Stop" : "Speak"}</span>
+        </button>
+      </div>
+      <textarea
+        id="journal-entry-text"
+        name="text"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        required
+        rows={5}
+      />
+      <small aria-live="polite">{message || (!supported ? "Voice dictation is unavailable in this browser." : "Your entry saves only when you press Save journal entry.")}</small>
+    </div>
+  );
+}
 function Select({
   name,
   label,
@@ -269,6 +352,129 @@ function Toggle({
       <input type="checkbox" name={name} defaultChecked={checked} />
       <span>{label}</span>
     </label>
+  );
+}
+function LifeCommandCenter({
+  data: d,
+  onNavigate,
+  onCheckIn,
+}: {
+  data: Data;
+  onNavigate: (page: string) => void;
+  onCheckIn: (payload: Data) => void;
+}) {
+  const life = d.life || {};
+  const health = life.health || {};
+  const morningDone = (life.checkIns || []).some(
+    (row: Data) => row.type === "morning",
+  );
+  const eveningDone = (life.checkIns || []).some(
+    (row: Data) => row.type === "evening",
+  );
+  const careerCount =
+    d.packet.filter((x: Data) =>
+      ["Draft ready", "Awaiting approval", "Needs input"].includes(x.state),
+    ).length + d.study.filter((x: Data) => x.date === d.date && x.state === "planned").length;
+  const moneyCount = d.transaction.filter((t: Data) => !t.reviewed).length;
+  const submit = (type: "morning" | "evening") => (values: Data) => {
+    const bool = (name: string) => values[name] === "on";
+    onCheckIn({
+      date: d.date,
+      type,
+      slept: String(values.slept || ""),
+      symptoms: String(values.symptoms || ""),
+      medication: values.medication === undefined ? undefined : bool("medication"),
+      energy: values.energy ? Number(values.energy) : undefined,
+      stress: values.stress ? Number(values.stress) : undefined,
+      hunger: values.hunger ? Number(values.hunger) : undefined,
+      mealsFollowed:
+        values.mealsFollowed === undefined ? undefined : bool("mealsFollowed"),
+      exercised: values.exercised === undefined ? undefined : bool("exercised"),
+      weightKg: values.weightKg ? Number(values.weightKg) : undefined,
+      reflection: String(values.reflection || ""),
+    });
+  };
+  return (
+    <section className="life-command-center" aria-label="Life command center">
+      <div className="life-command-grid">
+        <article className="life-command-card primary">
+          <small>NOW</small>
+          <h2>{life.now?.title || "Open your day"}</h2>
+          <p>{life.now?.detail || "HOMER will surface the most relevant next step here."}</p>
+          {life.now?.route && (
+            <Button kind="secondary" onClick={() => onNavigate(life.now.route)}>
+              Open
+              <ArrowRight size={15} />
+            </Button>
+          )}
+        </article>
+        <article className="life-command-card">
+          <small>NEXT</small>
+          <h3>
+            {life.next?.time || "--:--"} · {life.next?.title || "No routine yet"}
+          </h3>
+          <p>{life.next?.detail || "Routine actions are stored in the Life Engine."}</p>
+        </article>
+        <article className="life-command-card">
+          <small>HEALTH</small>
+          <h3>{health.medicationLogged ? "Medication logged" : "Medication not logged"}</h3>
+          <p>
+            Breakfast: {health.breakfast?.title || "not planned"}. Exercise:{" "}
+            {health.exercise || "not planned"}
+          </p>
+          <p>
+            Symptoms {health.symptomsLogged ? "logged" : "not logged"} · Weight{" "}
+            {health.weightKg ? `${health.weightKg} kg` : "not logged"}
+          </p>
+        </article>
+        <button className="life-command-card button-card" onClick={() => onNavigate("Applications")}>
+          <small>CAREER</small>
+          <h3>{careerCount ? `${careerCount} items need attention` : "No urgent career items"}</h3>
+          <p>Applications and learning only when they matter today.</p>
+        </button>
+        <button className="life-command-card button-card" onClick={() => onNavigate("Money")}>
+          <small>MONEY</small>
+          <h3>{moneyCount ? `${moneyCount} transactions to review` : "No money alerts"}</h3>
+          <p>Important review items only.</p>
+        </button>
+        <article className="life-command-card">
+          <small>EVENING</small>
+          <h3>{eveningDone ? "Evening check-in saved" : "Reflection waiting"}</h3>
+          <p>Welcome back, energy, stress, hunger, symptoms and tomorrow prep.</p>
+        </article>
+      </div>
+      <div className="life-checkin-grid">
+        <section className="panel padded">
+          <h2>Morning wellness flow</h2>
+          <p className="fine">
+            Tracks sleep, sneezing/asthma symptoms and routine status. HOMER records medication status only; it does not change dosage.
+          </p>
+          <Form label={morningDone ? "Update morning check-in" : "Save morning check-in"} onSubmit={submit("morning")}>
+            <Text name="slept" label="How did you sleep?" />
+            <Text name="symptoms" label="Morning sneezing/asthma symptoms" area />
+            <Toggle name="medication" label="Regular medication taken/reminded" checked={health.medicationLogged} />
+            <Toggle name="exercised" label="Exercise/yoga done or started" checked={health.exercised} />
+            <Toggle name="mealsFollowed" label="Breakfast followed" checked={health.mealsFollowed} />
+          </Form>
+        </section>
+        <section className="panel padded">
+          <h2>Evening check-in</h2>
+          <p className="fine">Welcome back. One entry updates Wellness, Journal, Memory and Today.</p>
+          <Form label={eveningDone ? "Update evening check-in" : "Save evening check-in"} onSubmit={submit("evening")}>
+            <div className="form-grid">
+              <Text name="energy" label="Energy 1-5" type="number" />
+              <Text name="stress" label="Stress 1-5" type="number" />
+              <Text name="hunger" label="Hunger 1-5" type="number" />
+              <Text name="weightKg" label="Weight kg, if scheduled" type="number" />
+            </div>
+            <Text name="symptoms" label="Asthma/sneezing symptoms" area />
+            <Toggle name="mealsFollowed" label="Followed planned meals" checked={health.mealsFollowed} />
+            <Toggle name="exercised" label="Exercised today" checked={health.exercised} />
+            <Text name="reflection" label="Journal/reflection" area />
+          </Form>
+        </section>
+      </div>
+    </section>
   );
 }
 function App() {
@@ -349,10 +555,6 @@ function App() {
   };
   const save = (path: string, body: any, method = "POST", message = "Saved") =>
     act(() => api(path, body, method), message);
-  if (page === "Templates") return <Nova />;
-  if (page === "Explorations") return <Explorations />;
-  if (page === "Concepts") return <ConceptGallery />;
-  if (page === "TemplateArchive") return <DesignGallery />;
   if (!data)
     return (
       <div className="loading">
@@ -799,9 +1001,9 @@ function App() {
               options={["High", "Medium", "Low"]}
             />
           </div>
-          <Text name="text" label="What’s on your mind?" area required />
+          <JournalDictation />
           <p className="fine">
-            Journal entries stay local and are excluded from resume generation.
+            Journal entries are excluded from resume generation. Browser dictation may use your device’s speech service.
           </p>
         </Form>
       ),
@@ -812,8 +1014,10 @@ function App() {
   );
   return (
     <div
-      className={`app-shell${page !== "Today" ? ` nebula-shell workspace-theme design-${designs[page] || "midnight"}` : " home-violet"}`}
+      className={`app-shell${page !== "Today" ? ` nebula-shell workspace-theme design-${designs[page] || "midnight"}${page === "Wellness" ? " wellness-nova-live" : ""}` : " home-violet"}`}
     >
+      <LifeReminders timezone={d.profile.timezone || "Asia/Kolkata"} />
+      <SpiritualReminders timezone={d.profile.timezone || "Asia/Kolkata"} />
       {mobile && (
         <button
           className="navigation-scrim"
@@ -842,7 +1046,7 @@ function App() {
                 {name === "Memory"
                   ? "Memory & profile"
                   : name === "Wellness"
-                    ? "Weight journey"
+                    ? "Wellness & meals"
                     : name}
               </span>
               {name === "Applications" && attention.length > 0 && (
@@ -909,9 +1113,9 @@ function App() {
           </div>
         </header>
         <main className={page === "Today" ? "home-page" : ""}>
-          {page !== "Today" && (
+          {page !== "Today" && page !== "Wellness" && (
             <DesignPicker
-              page={page === "Wellness" ? "Weight journey" : page}
+              page={page}
               value={designs[page] || "midnight"}
               onChange={chooseDesign}
             />
@@ -938,7 +1142,7 @@ function App() {
                 {page === "Today"
                   ? "Command center"
                   : page === "Wellness"
-                    ? "Your weight journey"
+                    ? "Your wellness journey"
                     : page === "Jobs"
                       ? "Opportunity radar"
                       : page === "Memory"
@@ -1031,9 +1235,22 @@ function App() {
                 data={d}
                 busy={busy}
                 onNavigate={go}
+                onPrepare={prepareJob}
                 onSend={(text) => {
                   void save("/chat", { text }, "POST", "");
                 }}
+              />
+              <LifeCommandCenter
+                data={d}
+                onNavigate={go}
+                onCheckIn={(payload) =>
+                  void save(
+                    "/life/checkins",
+                    payload,
+                    "POST",
+                    "Check-in saved across Today and Wellness",
+                  )
+                }
               />
               <details className="daily-detail">
                 <summary>
@@ -1436,6 +1653,14 @@ function App() {
                 onDetails={jobForm}
                 onPrepare={prepareJob}
                 onAnalyze={analyzeJob}
+                onDecision={(job, decision) =>
+                  void save(
+                    "/jobs/" + job.id + "/decision",
+                    { decision },
+                    "POST",
+                    decision === "Rejected" ? "Job hidden from New; you can restore it in Rejected" : `Job marked ${decision.toLowerCase()}`,
+                  )
+                }
                 onScan={() =>
                   void save(
                     "/jobs/discover",
@@ -1614,7 +1839,7 @@ function App() {
                   ),
                 })
               }
-              onBudget={() =>
+              onBudget={(category) =>
                 setModal({
                   title: "Set a monthly category budget",
                   body: (
@@ -1622,6 +1847,7 @@ function App() {
                       <Text
                         name="category"
                         label="Category (match ledger category)"
+                        value={category}
                         required
                       />
                       <Select
@@ -1917,7 +2143,7 @@ function App() {
               </section>
             </>
           )}
-          {page === "Wellness" && <Wellness today={d.date} />}
+          {page === "Wellness" && <Wellness today={d.date} onNavigate={go} />}
           {page === "Chat" && (
             <ChatView
               messages={d.chat}
@@ -2165,7 +2391,7 @@ function PacketEditor({
         onClick={onTailor}
       >
         <Sparkles size={16} />
-        Tailor wording with local AI
+        Tailor from confirmed facts
       </Button>
       <p className="fine">
         Each paragraph must be an exact confirmed career fact. For rewritten
@@ -2307,8 +2533,11 @@ function PacketEditor({
         onClick={onDraft}
       >
         <Sparkles size={16} />
-        Draft with local AI
+        Draft for review
       </Button>
+      <p className="fine">
+        {p.coverLetterSource || "Uses confirmed career facts; when Ollama is unavailable, HOMER makes a clearly marked template."}
+      </p>
       <label className="toggle">
         <input
           type="checkbox"
@@ -2680,7 +2909,7 @@ function MoneyView({
   data: Data;
   onEdit: (t?: Data) => void;
   onImport: () => void;
-  onBudget: () => void;
+  onBudget: (category?: string) => void;
 }) {
   const [summary, setSummary] = useState(d.spending),
     [currency, setCurrency] = useState("INR"),
@@ -2746,8 +2975,11 @@ function MoneyView({
             <Upload size={16} />
             Import
           </Button>
-          <Button kind="secondary" onClick={onBudget}>
+          <Button kind="secondary" onClick={() => onBudget()}>
             Set budget
+          </Button>
+          <Button kind="secondary" onClick={() => onBudget("EMI")}>
+            Plan EMI
           </Button>
         </div>
       </div>
@@ -2798,6 +3030,9 @@ function MoneyView({
       <div className="two-columns">
         <section className="panel padded">
           <h2>Monthly budgets</h2>
+          <p className="fine">
+            Start with your actual EMI, rent, groceries and savings targets. Set each as a monthly category budget; use the same category when recording payments. No amounts are assumed for you.
+          </p>
           {d.budget.length ? (
             d.budget.map((b: Data) => {
               const spent = Number(
@@ -2978,15 +3213,25 @@ function ChatView({
 }) {
   const [input, setInput] = useState(""),
     [voice, setVoice] = useState(voiceEnabled),
-    [engaged, setEngaged] = useState(false);
+    [engaged, setEngaged] = useState(false),
+    [voiceStatus, setVoiceStatus] = useState("");
   const lastSpoken = useRef("");
-  const latest = messages.findLast((message) => message.role === "assistant");
+  // Store records are newest-first, so find() returns the latest reply.
+  const latest = messages.find((message) => message.role === "assistant");
   const send = (text: string) => {
     if (!text.trim() || busy) return;
     setEngaged(true);
     window.speechSynthesis?.resume();
     onSend(text);
   };
+  const microphone = useConversationVoice({
+    disabled: busy,
+    onTranscript: setInput,
+    onSend: (text) => {
+      send(text);
+      setInput("");
+    },
+  });
   useEffect(() => {
     document
       .querySelector(".chat-end")
@@ -3002,7 +3247,12 @@ function ChatView({
     )
       return;
     lastSpoken.current = latest.id;
-    void speakReply(latest.text);
+    void speakReply(latest.text).then((ok) => {
+      if (!ok)
+        setVoiceStatus(
+          "No local English voice is available. Install or enable a macOS voice, then try again.",
+        );
+    });
   }, [voice, engaged, busy, latest?.id]);
   return (
     <div className="panel chat-panel">
@@ -3012,8 +3262,8 @@ function ChatView({
           <strong>HOMER</strong>
           <small>
             {enabled
-              ? "Here with you · private on your Mac"
-              : "Your workspace is ready · connect local AI in Settings"}
+              ? "Here with you · local conversation"
+              : "Here with you · cloud conversation is ready"}
           </small>
         </div>
         <Button
@@ -3023,9 +3273,18 @@ function ChatView({
             setVoice(next);
             saveVoiceEnabled(next);
             if (next) {
-              void speakReply("Hi Disha. I’ll speak my replies here.");
+              setVoiceStatus("");
+              void speakReply("Hi Disha. I’ll speak my replies here.").then(
+                (ok) => {
+                  if (!ok)
+                    setVoiceStatus(
+                      "No local English voice is available. Install or enable a macOS voice, then try again.",
+                    );
+                },
+              );
             } else {
               window.speechSynthesis?.cancel();
+              setVoiceStatus("");
             }
           }}
         >
@@ -3036,6 +3295,12 @@ function ChatView({
           Clear history
         </Button>
       </div>
+      {voiceStatus && (
+        <div className="error" role="alert">
+          <AlertCircle size={17} />
+          <span>{voiceStatus}</span>
+        </div>
+      )}
       <div className="messages">
         {!messages.length && (
           <div className="chat-welcome">
@@ -3112,6 +3377,20 @@ function ChatView({
           onChange={(e) => setInput(e.target.value)}
         />
         <button
+          type="button"
+          className={microphone.listening ? "listening" : ""}
+          aria-label={
+            microphone.listening
+              ? "Stop and send voice message"
+              : "Start voice message"
+          }
+          onClick={microphone.toggle}
+          disabled={busy || !microphone.supported}
+          title="Voice is transcribed by your browser and sends after a short pause"
+        >
+          {microphone.listening ? <MicOff size={19} /> : <Mic size={19} />}
+        </button>
+        <button
           type="submit"
           disabled={busy || !input.trim()}
           aria-label="Send message"
@@ -3119,8 +3398,14 @@ function ChatView({
           <ArrowRight size={20} />
         </button>
       </form>
+      {microphone.status && (
+        <p className="fine centered" role="status">
+          {microphone.status}
+        </p>
+      )}
       <p className="fine centered">
-        Private by design. You have the final say on every application.
+        You have the final say on every application and saved change. Voice
+        transcription is handled by your browser.
       </p>
     </div>
   );
@@ -3241,11 +3526,13 @@ function SettingsView({
               label="Save chat as temporary memory for seven days"
               checked={p.rememberChat}
             />
-            <Toggle
-              name="ollama"
-              label="Enable local Ollama conversation and drafting"
-              checked={p.ollama}
-            />
+            {!cloudEnabled && (
+              <Toggle
+                name="ollama"
+                label="Enable local Ollama conversation and drafting"
+                checked={p.ollama}
+              />
+            )}
             <Toggle
               name="paused"
               label="Pause all background work"
@@ -3397,21 +3684,37 @@ function SettingsView({
               </Button>
             )}
           </section>
-          <section className="panel padded">
-            <h2>Local AI</h2>
-            <p>Detected Mac: Apple M4 · 16 GB RAM.</p>
-            <pre>ollama pull llama3.1:8b-instruct-q4_K_M</pre>
-            <p className="fine">
-              Install Ollama from ollama.com, run it locally, then enable the
-              switch. Model download is approximately 4.9 GB; runtime needs
-              additional RAM. Context is limited to 4,096 tokens. Speed and
-              quality depend on available memory and load.
-            </p>
-            <p className="fine">
-              Ollama is optional. No remote AI endpoint or paid API key is used.
-              Speech input and direct iPhone access are not enabled.
-            </p>
-          </section>
+          {cloudEnabled ? (
+            <section className="panel padded">
+              <h2>H.O.M.E.R conversation</h2>
+              <Button kind="secondary" onClick={() => void supabase?.auth.signOut()}>
+                Sign out
+              </Button>
+              <Badge tone="warm">Contextual mode</Badge>
+              <p>
+                The phone version uses your live H.O.M.E.R records and does not
+                need Ollama. Groceries, meals, weight, jobs and journal prompts
+                work now.
+              </p>
+              <p className="fine">
+                Rich generative conversation is connected through Vercel AI
+                Gateway, but the Vercel team still needs billing verification.
+                Until then, H.O.M.E.R automatically uses its record-grounded
+                conversational fallback.
+              </p>
+            </section>
+          ) : (
+            <section className="panel padded">
+              <h2>Local AI</h2>
+              <p>Detected Mac: Apple M4 · 16 GB RAM.</p>
+              <pre>ollama pull llama3.1:8b-instruct-q4_K_M</pre>
+              <p className="fine">
+                Install Ollama from ollama.com, run it locally, then enable the
+                switch. Model download is approximately 4.9 GB; runtime needs
+                additional RAM. Context is limited to 4,096 tokens.
+              </p>
+            </section>
+          )}
           <section className="panel padded">
             <h2>Reminders</h2>
             <Button
@@ -3510,9 +3813,9 @@ function SettingsView({
       <section className="panel padded">
         <h2>Data control & outbound connections</h2>
         <p>
-          Personal data lives in your private HOMER folder. Google receives
-          OAuth and Gmail API requests when connected. Remotive receives
-          discovery requests. Ollama receives bounded prompts on your computer.
+          {cloudEnabled
+            ? "Personal records live in your Supabase account. Relevant bounded context is sent through Vercel AI Gateway when generative conversation is available. Google receives OAuth and Gmail API requests only when connected; job sources receive discovery requests."
+            : "Personal data lives in your private HOMER folder. Google receives OAuth and Gmail API requests when connected. Remotive receives discovery requests. Ollama receives bounded prompts on your computer."}{" "}
           Application links open only when you choose them.
         </p>
         <div className="button-row">
@@ -3597,6 +3900,8 @@ function SettingsView({
 }
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+      <AuthGate>
+        <App />
+      </AuthGate>
   </React.StrictMode>,
 );
