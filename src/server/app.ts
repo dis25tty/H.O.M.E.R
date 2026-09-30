@@ -65,7 +65,7 @@ import {
   buyGroceries,
   preferenceSchema,
 } from "./wellness.js";
-import { lifeState, submitLifeCheckIn } from "./life.js";
+import { handleLifeAction, lifeState, submitLifeCheckIn } from "./life.js";
 export function createApp(
   s: Store,
   port = 4317,
@@ -261,6 +261,9 @@ export function createApp(
   );
   app.post("/api/life/checkins", (req, res) =>
     res.json(submitLifeCheckIn(s, req.body)),
+  );
+  app.post("/api/life/actions", (req, res) =>
+    res.json(handleLifeAction(s, req.body)),
   );
   app.get("/api/wellness/groceries", (req, res) =>
     res.json(groceries(s, dateSchema.parse(req.query.date))),

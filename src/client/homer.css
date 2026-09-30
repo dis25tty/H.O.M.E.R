@@ -325,10 +325,67 @@ main {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
+.life-actions-panel,
+.life-history-panel {
+  margin-top: 2px;
+}
+.life-notification-row,
+.life-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid #1d343a;
+}
+.life-notification-row strong,
+.life-history-row span {
+  color: #c7e8e3;
+}
+.life-notification-row small,
+.life-history-row time {
+  display: block;
+  color: #6e969b;
+  font-family: monospace;
+  font-size: 10px;
+}
+.life-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.life-action-buttons button {
+  border: 1px solid #2d4a50;
+  border-radius: 5px;
+  background: #11272d;
+  color: #a8d7d1;
+  padding: 8px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.life-action-buttons button:hover {
+  border-color: #4b7b7b;
+  color: #d4fff5;
+}
+.life-history-list {
+  display: grid;
+}
+.life-history-row {
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+}
 @media (max-width: 980px) {
   .life-command-grid,
   .life-checkin-grid {
     grid-template-columns: 1fr;
+  }
+  .life-notification-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .life-action-buttons {
+    justify-content: flex-start;
   }
 }
 .stat-icon.green,

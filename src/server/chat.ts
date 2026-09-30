@@ -6,6 +6,7 @@ import { Store, localDate, now } from "./db.js";
 import { preparePacket, invalidateCareerApprovals } from "./career.js";
 import { spending, minor, decimal } from "./money.js";
 import { wellnessChat } from "./wellness.js";
+import { lifeChatAction } from "./life.js";
 export const toolSchemas = {
   "daily.summary": z.object({}),
   "jobs.find": z.object({}),
@@ -176,6 +177,18 @@ export async function chat(s: Store, text: string) {
     proposal: any = null;
   const userText = text;
   text = text.replace(/^hey\s+(?:homer|home)\b[ ,.!:]*/i, "") || "Hello";
+  const life = lifeChatAction(s, text, date);
+  if (life) {
+    s.put("chat", { role: "user", text: userText });
+    s.put("chat", {
+      role: "assistant",
+      text: life.reply,
+      tool: "life.action",
+      proposal: null,
+      result: JSON.stringify(life.result).slice(0, 20000),
+    });
+    return { reply: life.reply, tool: "life.action", result: life.result };
+  }
   const wellness = wellnessChat(s, text, date);
   if (wellness) {
     reply = wellness.reply;

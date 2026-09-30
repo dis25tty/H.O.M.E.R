@@ -34,6 +34,9 @@ import {
 } from "../src/server/worker.js";
 import {
   emitLifeNotifications,
+  handleLifeAction,
+  healthInsights,
+  ensureLifeEvents,
   lifeState,
   submitLifeCheckIn,
 } from "../src/server/life.js";
@@ -481,11 +484,89 @@ test("life engine schedules wake-up notifications once per day", (t) => {
   assert.equal(emitLifeNotifications(s, at).length, 1);
   assert.equal(emitLifeNotifications(s, at).length, 0);
   const n = s.all("notification")[0];
-  assert.equal(n.id, "life:2026-09-30:wake-up");
+  assert.equal(n.lifeEventId, "life:2026-09-30:wake-up");
   assert.equal(n.type, "life");
   assert.equal(n.route, "Today");
   assert.match(n.text, /Wake up/);
   assert.equal(lifeState(s, at).now.kind, "WAKE_UP");
+});
+test("life events are idempotent and completed events are not regenerated", (t) => {
+  const s = setup(t);
+  const at = new Date("2026-09-30T01:30:00.000Z");
+  assert.equal(ensureLifeEvents(s, at).length, 9);
+  assert.equal(ensureLifeEvents(s, at).length, 9);
+  handleLifeAction(s, { date: "2026-09-30", key: "wake-up", action: "awake" });
+  assert.equal(emitLifeNotifications(s, at).length, 0);
+  assert.equal(s.get("life:2026-09-30:wake-up", "life-event").status, "completed");
+  assert.equal(
+    s.all("notification").filter((row) => row.lifeEventId === "life:2026-09-30:wake-up").length,
+    0,
+  );
+});
+test("life actions support snooze, completion and skip", (t) => {
+  const s = setup(t);
+  const at = new Date("2026-09-30T01:35:00.000Z");
+  emitLifeNotifications(s, at);
+  const snoozed = handleLifeAction(s, {
+    eventId: "life:2026-09-30:wake-up",
+    action: "snooze",
+    minutes: 10,
+  }).event;
+  assert.equal(snoozed.status, "snoozed");
+  assert.ok(snoozed.nextTriggerAt);
+  const skipped = handleLifeAction(s, {
+    date: "2026-09-30",
+    key: "wellness-routine",
+    action: "skip",
+  }).event;
+  assert.equal(skipped.status, "skipped");
+});
+test("late wake shifts flexible morning events but keeps office deadline", (t) => {
+  const s = setup(t);
+  s.put("day-context", { date: "2026-09-30", wakeTime: "07:25" });
+  ensureLifeEvents(s, new Date("2026-09-30T02:00:00.000Z"));
+  assert.equal(s.get("life:2026-09-30:morning-check-in", "life-event").scheduledTime, "07:30");
+  assert.equal(s.get("life:2026-09-30:wellness-routine", "life-event").scheduledTime, "07:40");
+  assert.equal(s.get("life:2026-09-30:leave-office", "life-event").scheduledTime, "08:45");
+});
+test("work-from-home override skips office events for the day only", (t) => {
+  const s = setup(t);
+  ensureLifeEvents(s, new Date("2026-09-30T02:45:00.000Z"));
+  handleLifeAction(s, {
+    date: "2026-09-30",
+    key: "leave-office",
+    action: "working-from-home",
+  });
+  assert.equal(s.get("life:2026-09-30:leave-office", "life-event").status, "skipped");
+  assert.equal(s.get("life:2026-09-30:office-prep", "life-event").status, "skipped");
+  assert.equal(s.all("day-context")[0].workingFromHome, true);
+});
+test("life Now selection respects completion and learning context", (t) => {
+  const s = setup(t);
+  s.put("day-context", { date: "2026-09-30", wakeTime: "07:25" });
+  ensureLifeEvents(s, new Date("2026-09-30T02:00:00.000Z"));
+  const wake = s.get("life:2026-09-30:wake-up", "life-event");
+  s.put(
+    "life-event",
+    { ...wake, status: "completed", completedAt: "2026-09-30T01:55:00.000Z" },
+    wake.id,
+  );
+  const morning = lifeState(s, new Date("2026-09-30T02:00:00.000Z")).now;
+  assert.equal(morning.kind, "MORNING_CHECK_IN");
+  s.put("study", {
+    date: "2026-09-30",
+    topic: "SQL joins",
+    objective: "Practice joins",
+    minutes: 20,
+    assessment: "self",
+    state: "planned",
+  });
+  for (const event of ensureLifeEvents(s, new Date("2026-09-30T15:30:00.000Z")))
+    handleLifeAction(s, { eventId: event.id, action: "skip" });
+  assert.equal(
+    lifeState(s, new Date("2026-09-30T15:45:00.000Z")).now.key,
+    "learning-now",
+  );
 });
 test("life check-in updates wellness, journal and memory records", (t) => {
   const s = setup(t);
@@ -510,6 +591,42 @@ test("life check-in updates wellness, journal and memory records", (t) => {
   assert.equal(s.all("weight")[0].kg, 80);
   assert.match(s.all("memory")[0].text, /sneezing/);
   assert.equal(lifeState(s, new Date("2026-09-30T13:00:00.000Z")).health.medicationLogged, true);
+});
+test("life check-ins upsert and health insights are descriptive", (t) => {
+  const s = setup(t);
+  for (let day = 24; day <= 30; day++) {
+    submitLifeCheckIn(s, {
+      date: `2026-09-${day}`,
+      type: "morning",
+      symptoms: day <= 28 ? "Sneezing" : "",
+      energy: 3,
+      exercised: day % 2 === 0,
+    });
+  }
+  submitLifeCheckIn(s, {
+    date: "2026-09-30",
+    type: "morning",
+    symptoms: "Sneezing again",
+    energy: 5,
+  });
+  assert.equal(
+    s.all("life-checkin").filter((row) => row.date === "2026-09-30" && row.type === "morning").length,
+    1,
+  );
+  const insights = healthInsights(s, "2026-09-30");
+  assert.match(insights.sneezeSummary, /6 of the last 7/);
+  assert.match(insights.energySummary, /3\.[0-9]\/5|4\.0\/5/);
+  assert.doesNotMatch(JSON.stringify(insights), /thyroid|causing|change your medication/i);
+});
+test("life action validation rejects unsupported notification actions", (t) => {
+  const s = setup(t);
+  assert.throws(() =>
+    handleLifeAction(s, {
+      date: "2026-09-30",
+      key: "wake-up",
+      action: "delete-everything",
+    }),
+  );
 });
 test("credential ciphertext is authenticated; SSRF destinations blocked", () => {
   const key = Buffer.alloc(32, 7);

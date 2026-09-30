@@ -358,10 +358,12 @@ function LifeCommandCenter({
   data: d,
   onNavigate,
   onCheckIn,
+  onLifeAction,
 }: {
   data: Data;
   onNavigate: (page: string) => void;
   onCheckIn: (payload: Data) => void;
+  onLifeAction: (payload: Data) => void;
 }) {
   const life = d.life || {};
   const health = life.health || {};
@@ -376,20 +378,44 @@ function LifeCommandCenter({
       ["Draft ready", "Awaiting approval", "Needs input"].includes(x.state),
     ).length + d.study.filter((x: Data) => x.date === d.date && x.state === "planned").length;
   const moneyCount = d.transaction.filter((t: Data) => !t.reviewed).length;
+  const events = life.events || [];
+  const unreadLife = (life.unread || []).filter((n: Data) => n.lifeEventId);
+  useEffect(() => {
+    if (typeof Notification === "undefined" || Notification.permission !== "granted")
+      return;
+    for (const n of unreadLife) {
+      const key = `homer-life-browser-${n.id}`;
+      if (localStorage.getItem(key)) continue;
+      localStorage.setItem(key, "sent");
+      const notification = new Notification("HOMER", {
+        body: n.text,
+        tag: n.lifeEventId || n.id,
+      });
+      notification.onclick = () => {
+        window.focus();
+        onNavigate(n.route || "Today");
+      };
+    }
+  }, [unreadLife.map((n: Data) => n.id).join("|")]);
   const submit = (type: "morning" | "evening") => (values: Data) => {
     const bool = (name: string) => values[name] === "on";
     onCheckIn({
       date: d.date,
       type,
+      daySummary: String(values.daySummary || ""),
       slept: String(values.slept || ""),
       symptoms: String(values.symptoms || ""),
       medication: values.medication === undefined ? undefined : bool("medication"),
+      morningSneezingSeverity: values.morningSneezingSeverity
+        ? Number(values.morningSneezingSeverity)
+        : undefined,
       energy: values.energy ? Number(values.energy) : undefined,
       stress: values.stress ? Number(values.stress) : undefined,
       hunger: values.hunger ? Number(values.hunger) : undefined,
       mealsFollowed:
         values.mealsFollowed === undefined ? undefined : bool("mealsFollowed"),
       exercised: values.exercised === undefined ? undefined : bool("exercised"),
+      waterGoal: values.waterGoal === undefined ? undefined : bool("waterGoal"),
       weightKg: values.weightKg ? Number(values.weightKg) : undefined,
       reflection: String(values.reflection || ""),
     });
@@ -401,6 +427,7 @@ function LifeCommandCenter({
           <small>NOW</small>
           <h2>{life.now?.title || "Open your day"}</h2>
           <p>{life.now?.detail || "HOMER will surface the most relevant next step here."}</p>
+          {life.now?.status && <Badge>{life.now.status}</Badge>}
           {life.now?.route && (
             <Button kind="secondary" onClick={() => onNavigate(life.now.route)}>
               Open
@@ -426,6 +453,7 @@ function LifeCommandCenter({
             Symptoms {health.symptomsLogged ? "logged" : "not logged"} · Weight{" "}
             {health.weightKg ? `${health.weightKg} kg` : "not logged"}
           </p>
+          <p>{life.insights?.sneezeSummary}</p>
         </article>
         <button className="life-command-card button-card" onClick={() => onNavigate("Applications")}>
           <small>CAREER</small>
@@ -443,6 +471,36 @@ function LifeCommandCenter({
           <p>Welcome back, energy, stress, hunger, symptoms and tomorrow prep.</p>
         </article>
       </div>
+      {unreadLife.length > 0 && (
+        <section className="panel padded life-actions-panel">
+          <h2>Notification actions</h2>
+          {unreadLife.map((n: Data) => (
+            <div className="life-notification-row" key={n.id}>
+              <div>
+                <strong>{n.text}</strong>
+                <small>{n.date}</small>
+              </div>
+              <div className="life-action-buttons">
+                {(n.actions || []).map((action: Data) => (
+                  <button
+                    type="button"
+                    key={action.label}
+                    onClick={() =>
+                      onLifeAction({
+                        eventId: n.lifeEventId,
+                        action: action.action,
+                        minutes: action.minutes || 10,
+                      })
+                    }
+                  >
+                    {action.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
       <div className="life-checkin-grid">
         <section className="panel padded">
           <h2>Morning wellness flow</h2>
@@ -467,13 +525,32 @@ function LifeCommandCenter({
               <Text name="hunger" label="Hunger 1-5" type="number" />
               <Text name="weightKg" label="Weight kg, if scheduled" type="number" />
             </div>
+            <Text name="daySummary" label="How was your day?" />
+            <Text name="morningSneezingSeverity" label="Morning sneezing 0-5" type="number" />
             <Text name="symptoms" label="Asthma/sneezing symptoms" area />
+            <Toggle name="medication" label="Medication completed" checked={health.medicationLogged} />
             <Toggle name="mealsFollowed" label="Followed planned meals" checked={health.mealsFollowed} />
             <Toggle name="exercised" label="Exercised today" checked={health.exercised} />
+            <Toggle name="waterGoal" label="Water goal met" checked={health.waterGoal} />
             <Text name="reflection" label="Journal/reflection" area />
           </Form>
         </section>
       </div>
+      <section className="panel padded life-history-panel">
+        <h2>Life Engine history</h2>
+        <div className="life-history-list">
+          {events.slice(0, 9).map((event: Data) => (
+            <div className="life-history-row" key={event.id}>
+              <time>{event.scheduledTime}</time>
+              <span>{event.title}</span>
+              <Badge>{event.status}</Badge>
+            </div>
+          ))}
+        </div>
+        <p className="fine">
+          Browser notifications can only appear while HOMER is open and the browser allows them. In-app notifications remain the reliable source of truth.
+        </p>
+      </section>
     </section>
   );
 }
@@ -1249,6 +1326,14 @@ function App() {
                     payload,
                     "POST",
                     "Check-in saved across Today and Wellness",
+                  )
+                }
+                onLifeAction={(payload) =>
+                  void save(
+                    "/life/actions",
+                    payload,
+                    "POST",
+                    "Life action saved",
                   )
                 }
               />
