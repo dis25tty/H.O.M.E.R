@@ -790,6 +790,254 @@ th {
 .caution-text {
   color: #d4b886 !important;
 }
+.home-violet .daily-detail {
+  margin-top: 10px;
+  padding: 0 0 28px;
+}
+.home-violet .daily-detail > summary {
+  max-width: 620px;
+  margin: 0 auto 24px;
+  border: 1px solid #48547778;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, #182641b5, #1b1740a8),
+    radial-gradient(circle at 20% 50%, #5bc8ff20, transparent 35%);
+  color: #c9d7ff;
+  box-shadow: 0 16px 60px #05081445;
+}
+.home-violet .stats-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.home-violet .stat-card {
+  min-height: 162px;
+  background:
+    linear-gradient(145deg, #111d32e8, #0a101eea),
+    radial-gradient(circle at 90% 10%, #7f65ff22, transparent 38%);
+  border-color: #35445f;
+  box-shadow:
+    inset 0 1px 0 #ffffff09,
+    0 18px 70px #00000024;
+}
+.home-violet .stat-card:before {
+  background: linear-gradient(90deg, #70e7ff, #a98cff);
+}
+.home-violet .stat-card:hover {
+  transform: translateY(-3px);
+  background:
+    linear-gradient(145deg, #162844f0, #0d1628f0),
+    radial-gradient(circle at 80% 0%, #9e6bff2f, transparent 42%);
+  border-color: #6575a6;
+}
+.home-violet .stat-card strong {
+  color: #f5f7ff;
+}
+.home-violet .dashboard-columns {
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+}
+.home-violet .dashboard-columns .panel,
+.home-violet .study-panel,
+.home-violet .companion-strip {
+  background:
+    linear-gradient(145deg, #101c31e8, #090f1dde),
+    radial-gradient(circle at 100% 0%, #67d8ff17, transparent 34%);
+  border-color: #33445f;
+  box-shadow:
+    inset 0 1px 0 #ffffff08,
+    0 24px 75px #0000002b;
+}
+.home-violet .action-row:hover {
+  background: #202c4a7a;
+}
+.home-violet .panel-footer {
+  background: #0d1728;
+  border-color: #2e3e58;
+}
+.home-violet .companion-strip {
+  background:
+    linear-gradient(100deg, #101d35, #181331),
+    radial-gradient(circle at 86% 22%, #a98cff24, transparent 42%);
+}
+.govt-home-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.55fr) auto;
+  gap: 22px;
+  align-items: center;
+  padding: 24px;
+  margin: 0 0 24px;
+  border: 1px solid #3c4d70;
+  border-radius: 12px;
+  background:
+    linear-gradient(135deg, #121f38e8, #151033ec),
+    radial-gradient(circle at 18% 20%, #70e6ff20, transparent 38%),
+    radial-gradient(circle at 82% 28%, #b27bff24, transparent 40%);
+  box-shadow: 0 24px 75px #0000002d;
+}
+.govt-home-strip h2 {
+  margin: 0 0 8px;
+  color: #edf3ff;
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+.govt-home-strip p {
+  margin: 0;
+  color: #91a6c5;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.govt-home-metrics {
+  display: grid;
+  gap: 8px;
+}
+.govt-home-metrics span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #435a80;
+  border-radius: 8px;
+  background: #0c1729a8;
+  color: #9ab0d0;
+  font-size: 11px;
+}
+.govt-home-metrics b {
+  color: #dfe9ff;
+}
+.govt-exam-page {
+  display: grid;
+  gap: 22px;
+}
+.govt-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.38fr);
+  gap: 24px;
+  align-items: stretch;
+  padding: 30px;
+  border: 1px solid #3d4d6f;
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg, #101d34, #15102f),
+    radial-gradient(circle at 24% 18%, #67dfff24, transparent 36%),
+    radial-gradient(circle at 78% 5%, #a477ff29, transparent 42%);
+  box-shadow: 0 28px 90px #00000030;
+}
+.govt-hero h2 {
+  max-width: 740px;
+  margin: 0 0 12px;
+  color: #f4f7ff;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 420;
+  letter-spacing: -1.8px;
+  line-height: 1.05;
+}
+.govt-hero p {
+  max-width: 680px;
+  color: #93a7c5;
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+.govt-score-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 245px;
+  padding: 22px;
+  border: 1px solid #526997;
+  border-radius: 12px;
+  background:
+    linear-gradient(160deg, #1c3355, #151834),
+    radial-gradient(circle at 75% 18%, #80e4ff22, transparent 38%);
+}
+.govt-score-card small {
+  color: #80dbef;
+  font-family: monospace;
+  letter-spacing: 1.8px;
+}
+.govt-score-card strong {
+  margin: 12px 0 8px;
+  color: #f0f5ff;
+  font-size: 22px;
+}
+.govt-score-card span {
+  color: #d7c7ff;
+  font-size: 13px;
+}
+.govt-score-card p {
+  color: #9fb0c9;
+  font-size: 12px;
+  margin: 16px 0 0;
+}
+.govt-exam-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.govt-exam-card {
+  min-height: 190px;
+  padding: 19px;
+  border: 1px solid #33465f;
+  border-radius: 10px;
+  background:
+    linear-gradient(145deg, #102033d9, #0b121fe8),
+    radial-gradient(circle at 92% 5%, #9d79ff1f, transparent 38%);
+}
+.govt-exam-card h3 {
+  margin: 14px 0 10px;
+  color: #e8f0ff;
+}
+.govt-exam-card time {
+  display: block;
+  color: #9edff0;
+  font-family: monospace;
+  font-size: 12px;
+}
+.govt-exam-card p {
+  color: #8fa4c0;
+  font-size: 12px;
+  margin: 14px 0 0;
+}
+.govt-plan-columns {
+  align-items: stretch;
+}
+.govt-plan-panel {
+  margin-bottom: 0;
+}
+.govt-routine-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #273b50;
+}
+.govt-routine-row span {
+  color: #78d5df;
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.govt-routine-row strong {
+  color: #d2e2ef;
+  font-size: 13px;
+  font-weight: 520;
+}
+.govt-syllabus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.govt-syllabus-grid div {
+  padding: 16px;
+  border: 1px solid #30455c;
+  border-radius: 8px;
+  background: #0b1827a8;
+}
+.govt-syllabus-grid strong {
+  color: #e3edff;
+}
+.govt-syllabus-grid p {
+  margin: 8px 0 0;
+  color: #8ca2bd;
+  font-size: 12px;
+}
 /* A restrained holographic core, built entirely from local CSS. */
 .command-deck {
   background:
@@ -1983,5 +2231,77 @@ th {
   *:before,
   *:after {
     scroll-behavior: auto !important;
+  }
+}
+
+/* Daily companion: calm hierarchy and touch-friendly check-ins. */
+.life-page-heading { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:12px 0 8px; }
+.life-page-heading small, .life-checkin-heading small { color:#69bbae; font-size:10px; letter-spacing:1.6px; }
+.life-page-heading h2 { margin:10px 0; font-size:clamp(24px,3vw,34px); letter-spacing:-.8px; color:#def3ee; }
+.life-page-heading p { margin:0; color:#92b2b2; line-height:1.6; }
+.life-page-heading > span { flex-shrink:0; border:1px solid #345550; border-radius:24px; padding:10px 16px; color:#a7d5c9; font-size:12px; }
+.life-command-center .life-command-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.life-command-center .life-command-card { min-height:120px; border-radius:16px; padding:20px; }
+.life-command-center .life-command-card.primary { grid-column:span 2; }
+.life-command-center .life-command-card:nth-child(2) { grid-column:span 2; }
+.life-command-center .life-quick-panel { background:linear-gradient(145deg,#11292c,#0c1e25); border:1px solid #2b494d; border-radius:20px; padding:26px; }
+.life-checkin-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.life-command-center .life-checkin-heading h2 { color:#d9f0e9; font-size:23px; margin:8px 0 0; }
+.life-command-center .life-quick-panel > .fine { line-height:1.6; margin:12px 0 24px; color:#91b1b2; }
+.life-choice { border:0; padding:0; margin:0 0 22px; min-width:0; }
+.life-choice legend { color:#c6ded9; font-size:13px; font-weight:550; padding:0; margin-bottom:10px; }
+.life-choice > div { display:flex; flex-wrap:wrap; gap:8px; }
+.life-choice label { position:relative; cursor:pointer; flex:1; min-width:62px; }
+.life-choice input { position:absolute; opacity:0; width:1px; height:1px; }
+.life-choice span { display:flex; justify-content:center; align-items:center; min-height:44px; padding:8px 12px; border:1px solid #36545a; border-radius:12px; background:#132d34; color:#b3cfcd; font-size:13px; transition:background .15s,border-color .15s; }
+.life-choice label:hover span { border-color:#71b8ab; }
+.life-choice input:checked + span { background:#24554e; border-color:#84d0b9; color:#e5fff2; box-shadow:inset 0 0 0 1px #84d0b9; }
+.life-choice input:focus-visible + span { outline:3px solid #9cddd0; outline-offset:3px; }
+.life-routine-taps { display:grid; grid-template-columns:1fr 1fr; gap:0 18px; border-top:1px solid #29464b; padding-top:22px; }
+.life-optional { border-top:1px solid #29464b; padding:16px 0; }
+.life-optional summary { color:#a7c5c2; font-size:13px; cursor:pointer; min-height:32px; }
+.life-optional summary span { color:#759693; margin-left:8px; font-size:11px; }
+.life-optional[open] summary { margin-bottom:20px; }
+.life-command-center .life-medication-note { margin:14px 0 0; font-size:11px; }
+.life-quick-panel .form-footer { margin-top:8px; }
+.life-quick-panel .form-footer button { width:100%; min-height:46px; border-radius:12px; justify-content:center; }
+.life-history-panel { border-radius:20px; }
+.life-history-list { grid-template-columns:1fr 1fr; gap:0 28px; }
+.life-history-row { padding:16px 0; }
+.life-history-row time { font-size:12px; }
+@media(max-width:980px) { .life-command-center .life-command-grid { grid-template-columns:1fr 1fr; } .life-checkin-grid { grid-template-columns:1fr; } }
+@media(max-width:600px) { .life-page-heading { align-items:flex-start; flex-direction:column; gap:16px; } .life-command-center .life-command-grid { grid-template-columns:1fr; } .life-command-center .life-command-card.primary, .life-command-center .life-command-card:nth-child(2) { grid-column:auto; } .life-command-center .life-quick-panel { padding:20px 16px; } .life-history-list { grid-template-columns:1fr; } .life-routine-taps { gap:0 12px; } }
+@media(max-width:1200px) {
+  .home-violet .stats-grid,
+  .govt-exam-grid,
+  .govt-syllabus-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .govt-home-strip,
+  .govt-hero {
+    grid-template-columns: 1fr;
+  }
+  .govt-home-strip .button {
+    width: fit-content;
+  }
+}
+@media(max-width:760px) {
+  .home-violet .stats-grid,
+  .govt-exam-grid,
+  .govt-syllabus-grid,
+  .govt-plan-columns {
+    grid-template-columns: 1fr;
+  }
+  .govt-home-strip,
+  .govt-hero {
+    padding: 20px;
+  }
+  .govt-home-strip .button,
+  .govt-hero .button {
+    width: 100%;
+  }
+  .govt-routine-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }

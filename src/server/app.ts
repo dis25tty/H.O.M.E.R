@@ -66,6 +66,7 @@ import {
   preferenceSchema,
 } from "./wellness.js";
 import { handleLifeAction, lifeState, submitLifeCheckIn } from "./life.js";
+import { govtState, govtTrackSchema, saveGovtLesson, startGovtTest, getGovtAttempt, saveGovtAttempt } from "./govt-study.js";
 export function createApp(
   s: Store,
   port = 4317,
@@ -141,6 +142,16 @@ export function createApp(
         (process.env.HOMER_TEST_MODE || process.env.ASTRA_TEST_MODE) === "1",
     }),
   );
+  app.get("/api/govt-study", (_req, res) => res.json(govtState(s)));
+  app.put("/api/govt-study/track", (req, res) => {
+    s.set("govt-study", { track: govtTrackSchema.parse(req.body.track) });
+    res.json(govtState(s));
+  });
+  app.post("/api/govt-study/lesson", (req, res) => res.json(saveGovtLesson(s, req.body)));
+  app.post("/api/govt-study/test", (req, res) => res.json(startGovtTest(s, req.body)));
+  app.get("/api/govt-study/test/:id", (req, res) => res.json(getGovtAttempt(s, req.params.id)));
+  app.put("/api/govt-study/test/:id", (req, res) => res.json(saveGovtAttempt(s, req.params.id, req.body)));
+  app.post("/api/govt-study/test/:id/submit", (req, res) => res.json(saveGovtAttempt(s, req.params.id, req.body, true)));
   app.get("/api/state", (_req, res) => {
     const p = s.setting("profile", defaults),
       date = localDate(new Date(), p.timezone);
@@ -891,7 +902,7 @@ export function createApp(
     res.json(s.put("notification", { ...n, read: true }, n.id));
   });
   app.post("/api/chat", async (req, res) =>
-    res.json(await chat(s, z.string().min(1).max(10000).parse(req.body.text))),
+    res.json(await chat(s, z.string().min(1).max(10000).parse(req.body.text), req.body.language === "kn-IN" ? "kn-IN" : "en-IN")),
   );
   app.post("/api/chat/:id/confirm", (req, res) => {
     const message = s.get(req.params.id, "chat");

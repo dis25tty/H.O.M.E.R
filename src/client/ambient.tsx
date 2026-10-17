@@ -1,52 +1,47 @@
+import { useConversationVoice } from "./use-conversation-voice";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowUp,
-  Mic,
-  MicOff,
-  Volume2,
-  VolumeX,
-  ArrowUpRight,
-} from "lucide-react";
-import { saveVoiceEnabled, speakReply, voiceEnabled } from "./voice";
+import { ArrowUp, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
+import { saveVoiceLanguage, voiceLanguage, saveVoiceEnabled, speakReply, voiceEnabled } from "./voice";
+import { ToolResult } from "./intelligence";
 type Data = Record<string, any>;
 export function AmbientHome({
   data: d,
   busy,
   onSend,
   onNavigate,
+  onPrepare,
 }: {
   data: Data;
   busy: boolean;
   onSend: (s: string) => void;
   onNavigate: (s: string) => void;
+  onPrepare: (job: Data) => void;
 }) {
   const safeMode = new URLSearchParams(location.search).get("safe") === "1";
   const [input, setInput] = useState(""),
     [engaged, setEngaged] = useState(false),
-    [listening, setListening] = useState(false),
     [voice, setVoice] = useState(voiceEnabled),
     [status, setStatus] = useState(""),
-    [speechState, setSpeechState] = useState("unchecked"),
-    [wake, setWake] = useState(false),
-    [speaking, setSpeaking] = useState(false);
-  const recognition = useRef<any>(null),
-    lastSpoken = useRef(""),
+    [speaking, setSpeaking] = useState(false),
+    [question, setQuestion] = useState(""),
+    [answer, setAnswer] = useState("");
+  const lastSpoken = useRef(""),
     sendRef = useRef(onSend),
     busyRef = useRef(busy),
-    wakeRef = useRef(wake),
+    previousAssistant = useRef(""),
     alive = useRef(true);
   sendRef.current = onSend;
   busyRef.current = busy;
-  wakeRef.current = wake;
-  const latest = d.chat.findLast((m: Data) => m.role === "assistant");
-  const Speech = () =>
-    (window as any).SpeechRecognition ||
-    (window as any).webkitSpeechRecognition;
+  // Store records are newest-first, so find() returns the latest reply.
+  const latest = d.chat.find((m: Data) => m.role === "assistant");
+  useEffect(() => {
+    if (engaged && !busy && latest && latest.id !== previousAssistant.current)
+      setAnswer(latest.text);
+  }, [engaged, busy, latest?.id]);
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
-      recognition.current?.abort();
       window.speechSynthesis?.cancel();
     };
   }, []);
@@ -54,6 +49,9 @@ export function AmbientHome({
     if (!text.trim() || busyRef.current) return;
     busyRef.current = true;
     setEngaged(true);
+    previousAssistant.current = latest?.id || "";
+    setQuestion(text.trim());
+    setAnswer("");
     setInput("");
     sendRef.current(
       text.replace(/^hey\s+(?:homer|home)\b[ ,.!:]*/i, "") || "Hello, HOMER",
@@ -65,105 +63,33 @@ export function AmbientHome({
       !engaged ||
       busy ||
       !latest ||
+      latest.id === previousAssistant.current ||
       lastSpoken.current === latest.id
     )
       return;
     lastSpoken.current = latest.id;
+    setAnswer(latest.text);
     void speakReply(latest.text, {
       onStart: () => {
         setSpeaking(true);
-        recognition.current?.abort();
+        microphone.stop(false);
       },
       onEnd: () => setSpeaking(false),
     }).then((ok) => {
       if (!ok)
         setStatus(
-          "No local English voice is available. Text responses still work.",
+          "No voice is available for this reply’s language. Text responses still work.",
         );
     });
   }, [latest?.id, busy, voice, engaged]);
-  async function checkSpeech() {
-    if (safeMode) return "unsupported";
-    const S = Speech();
-    let value = "unsupported";
-    try {
-      if (S?.available)
-        value = await S.available({ langs: ["en-US"], processLocally: true });
-    } catch {
-      /* Text remains available. */
-    }
-    if (alive.current) setSpeechState(value);
-    return value;
-  }
-  async function listen() {
-    if (listening) {
-      recognition.current?.abort();
-      setListening(false);
-      return;
-    }
-    if (safeMode) {
-      setStatus("Recovery mode uses text only.");
-      return;
-    }
-    const available =
-      speechState === "unchecked" ? await checkSpeech() : speechState;
-    if (available !== "available") {
-      setStatus(
-        "On-device recognition is unavailable here. Install the English pack if offered, or type to HOMER. No audio is sent to a cloud service.",
-      );
-      return;
-    }
-    try {
-      const S = Speech(),
-        r = new S();
-      if (!("processLocally" in r))
-        throw new Error(
-          "This browser cannot guarantee local speech recognition.",
-        );
-      r.processLocally = true;
-      r.lang = "en-US";
-      r.continuous = true;
-      r.interimResults = true;
-      recognition.current = r;
-      r.onstart = () => {
-        setListening(true);
-        setStatus(
-          wakeRef.current
-            ? "Listening locally for “Hey HOMER” while this page is open."
-            : "Listening locally. Say your message.",
-        );
-      };
-      r.onresult = (e: any) => {
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const t = e.results[i][0].transcript.trim();
-          if (!e.results[i].isFinal) {
-            if (!wakeRef.current) setInput(t);
-            continue;
-          }
-          if (busyRef.current) continue;
-          if (wakeRef.current && !/^hey\s+(?:homer|home)\b/i.test(t)) continue;
-          send(t);
-          if (!wakeRef.current) r.stop();
-        }
-      };
-      r.onerror = (e: any) => {
-        if (e.error !== "aborted")
-          setStatus("Microphone: " + e.error + ". You can still type.");
-      };
-      r.onend = () => {
-        if (alive.current) {
-          setListening(false);
-          setStatus(
-            "Microphone is off. Press it again to start another local listening session.",
-          );
-        }
-      };
-      r.start();
-    } catch (e) {
-      setStatus((e as Error).message);
-      setListening(false);
-    }
-  }
+  const microphone = useConversationVoice({
+    disabled: busy || safeMode,
+    onTranscript: setInput,
+    onSend: send,
+  });
+  const listening = microphone.listening;
+  useEffect(() => { setStatus(microphone.status); }, [microphone.status]);
+  function listen() { microphone.toggle(); }
   return (
     <section
       className={
@@ -179,7 +105,7 @@ export function AmbientHome({
       }
     >
       <div className="ambient-overline">
-        H O M E R <span>PERSONAL AI · ON YOUR MAC</span>
+        H O M E R <span>PERSONAL AI · YOUR DAY, IN ONE PLACE</span>
       </div>
       <div
         className="living-orb"
@@ -212,24 +138,27 @@ export function AmbientHome({
               ? "I’m listening."
               : `Hello, ${d.profile.name}.`}
         </h1>
-        <p>
-          {d.profile.ollama
-            ? "A little space to think, talk, and get things done."
-            : "Local AI is switched off. Enable it in Settings to talk freely."}
-        </p>
+        <p>A little space to think, talk, and get things done.</p>
       </div>
-      {engaged && latest && !busy && (
+      {engaged && (
         <div className="ambient-response" aria-live="polite">
-          <p>{latest.text}</p>
-          <button onClick={() => onNavigate("Chat")}>
-            Open conversation & actions <ArrowUpRight size={13} />
-          </button>
+          {question && <small>You · {question}</small>}
+          <p>{busy || !answer ? "Thinking…" : answer}</p>
+          {!busy && answer && latest && (
+            <ToolResult
+              message={latest}
+              jobs={d.job}
+              onPrepare={onPrepare}
+              onNavigate={onNavigate}
+            />
+          )}
         </div>
       )}
       <form
         className="ambient-input"
         onSubmit={(e) => {
           e.preventDefault();
+          microphone.stop(false);
           send(input);
         }}
       >
@@ -242,8 +171,8 @@ export function AmbientHome({
         <button
           type="button"
           className={listening ? "active" : ""}
-          aria-label={listening ? "Stop microphone" : "Start local microphone"}
-          disabled={safeMode}
+          aria-label={listening ? "Stop and send voice message" : "Start microphone"}
+          disabled={safeMode || busy}
           onClick={() => void listen()}
         >
           {listening ? <MicOff size={19} /> : <Mic size={19} />}
@@ -256,7 +185,7 @@ export function AmbientHome({
         {[
           "What’s my update today?",
           "I’m home",
-          "Find recent backend jobs",
+          "Find data annotation opportunities",
         ].map((t) => (
           <button key={t} disabled={busy} onClick={() => send(t)}>
             {t}
@@ -264,6 +193,13 @@ export function AmbientHome({
         ))}
       </div>
       <div className="ambient-voice">
+        <label>
+          Conversation language
+          <select defaultValue={voiceLanguage()} onChange={(e) => saveVoiceLanguage(e.target.value)}>
+            <option value="en-IN">English</option>
+            <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+          </select>
+        </label>
         <button
           onClick={() => {
             const next = !voice;
@@ -277,18 +213,10 @@ export function AmbientHome({
           aria-pressed={voice}
           disabled={safeMode}
         >
-          {voice ? <Volume2 size={15} /> : <VolumeX size={15} />}Female voice{" "}
+          {voice ? <Volume2 size={15} /> : <VolumeX size={15} />}Voice{" "}
           {voice ? "on" : "off"}
         </button>
-        <label>
-          <input
-            type="checkbox"
-            checked={wake}
-            disabled={listening || safeMode}
-            onChange={(e) => setWake(e.target.checked)}
-          />
-          “Hey HOMER” mode
-        </label>
+
         <button onClick={() => onNavigate("Settings")}>Connect Gmail</button>
       </div>
       {safeMode ? (
@@ -301,42 +229,9 @@ export function AmbientHome({
           Use lightweight recovery mode
         </a>
       )}
-      {!safeMode && speechState === "unchecked" && (
-        <button className="button secondary" onClick={() => void checkSpeech()}>
-          Check local voice support
-        </button>
-      )}
-      {["downloadable", "downloading"].includes(speechState) && (
-        <button
-          className="button secondary"
-          onClick={async () => {
-            setStatus("Downloading the browser’s English speech pack…");
-            try {
-              const ok = await Speech().install({
-                langs: ["en-US"],
-                processLocally: true,
-              });
-              setSpeechState(ok ? "available" : "unsupported");
-              setStatus(
-                ok
-                  ? "Local speech is ready. Press the microphone."
-                  : "Speech pack installation failed.",
-              );
-            } catch {
-              setStatus(
-                "Speech pack installation is unavailable in this browser.",
-              );
-            }
-          }}
-        >
-          Install local English speech pack
-        </button>
-      )}
       <p className="ambient-status" role="status">
         {status ||
-          (speechState === "unsupported"
-            ? "Text is ready. This browser does not expose on-device speech recognition."
-            : "Microphone is off until you enable it. Voice requires a supported browser and local speech pack.")}
+          "Microphone is off until you tap it. Tap again to send when you finish speaking."}
       </p>
     </section>
   );

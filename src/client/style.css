@@ -1813,3 +1813,58 @@ td small {
     padding: 7px 9px;
   }
 }
+/* Cloud sign-in is intentionally small and uses the live HOMER visual system. */
+.auth-shell {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #070814;
+  color: #f7f4ed;
+}
+
+.auth-card {
+  width: min(100%, 440px);
+  padding: clamp(24px, 6vw, 44px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 28px;
+  background: rgba(18, 20, 39, 0.94);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
+}
+
+.auth-card h1 { margin: 10px 0; font-size: clamp(2rem, 9vw, 3.5rem); }
+.auth-card form { display: grid; gap: 16px; margin-top: 26px; }
+.auth-card input { width: 100%; }
+.journal-dictation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.journal-mic-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--line, #d8d8e0);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.journal-mic-button[aria-pressed="true"] {
+  border-color: #e36d81;
+  color: #e36d81;
+}
+
+.journal-mic-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.journal-dictation textarea {
+  width: 100%;
+}

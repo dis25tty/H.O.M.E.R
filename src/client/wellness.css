@@ -86,6 +86,47 @@
   z-index: 1;
   max-width: 600px;
 }
+.journey-quote {
+  margin: 18px 0 0;
+  padding-left: 14px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  color: var(--accent);
+  font:
+    italic 14px/1.6 Georgia,
+    serif;
+}
+.journey-food-photo {
+  width: min(42%, 455px);
+  min-height: 250px;
+  margin: -38px -40px -38px 28px;
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.journey-food-photo:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--surface-raised), transparent 28%);
+  pointer-events: none;
+}
+.journey-food-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.journey-food-photo figcaption {
+  position: absolute;
+  z-index: 1;
+  right: 18px;
+  bottom: 15px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  color: var(--muted);
+  font-size: 7px;
+  letter-spacing: 1.5px;
+}
 .workspace-theme .journey-hero h2 {
   font-size: clamp(28px, 3.15vw, 46px);
   font-weight: 450;
@@ -928,6 +969,19 @@
   .journey-card-heading h2 {
     font-size: 17px;
   }
+  .journey-hero {
+    display: block;
+    padding-bottom: 0;
+  }
+  .journey-food-photo {
+    width: calc(100% + 80px);
+    height: 220px;
+    min-height: 0;
+    margin: 28px -40px 0;
+  }
+  .journey-food-photo:after {
+    background: linear-gradient(180deg, var(--surface-raised), transparent 32%);
+  }
   .weight-stats strong {
     font-size: 24px;
   }
@@ -1012,3 +1066,467 @@
     max-width: 50%;
   }
 }
+.weekly-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.weekly-plan-grid article {
+  padding: 20px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.weekly-plan-grid article.is-today {
+  border-color: var(--accent, #d7b97c);
+  box-shadow: inset 0 0 0 1px var(--accent, #d7b97c);
+}
+
+.weekly-plan-meal {
+  margin-top: 16px;
+}
+.weekly-plan-meal span,
+.weekly-plan-workout span {
+  display: block;
+  color: var(--muted, #aaa);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.weekly-plan-meal strong {
+  display: block;
+  margin-top: 3px;
+}
+.weekly-plan-meal p,
+.weekly-plan-workout p {
+  margin: 5px 0 0;
+  line-height: 1.55;
+}
+.weekly-plan-workout {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+}
+
+.planned-meal-default {
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 13px;
+}
+.planned-meal-default h2,
+.planned-meal-default p {
+  margin: 0;
+}
+.planned-meal-default .journey-checkbox {
+  margin-top: 5px;
+}
+.planned-meal-default .button {
+  margin-top: auto;
+  width: 100%;
+}
+.journey-timeline small + small {
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.glow-up-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.glow-up-habits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.glow-up-habits button {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: 10px;
+  padding: 13px;
+  text-align: left;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--surface-raised) 70%, transparent);
+}
+.glow-up-habits article {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--surface-raised) 70%, transparent);
+}
+.glow-up-habits article a {
+  color: var(--accent);
+  font-size: 9px;
+  line-height: 1.4;
+}
+.glow-up-habits button > span {
+  grid-row: 1 / 3;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  color: var(--on-accent);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.glow-up-habits button.is-done > span {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.glow-up-habits button.is-done strong {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.glow-up-habits strong {
+  font-size: 12px;
+}
+.glow-up-habits small {
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.movement-today {
+  padding: 15px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+  background: var(--tint);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.protocol-list,
+.rule-list {
+  display: grid;
+  gap: 10px;
+}
+.protocol-list button,
+.rule-list article {
+  display: grid;
+  grid-template-columns: 54px 24px 1fr;
+  gap: 8px 10px;
+  align-items: start;
+  width: 100%;
+  padding: 12px;
+  color: inherit;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-raised) 74%, transparent);
+}
+.rule-list article {
+  grid-template-columns: 1fr;
+}
+.protocol-list time {
+  color: var(--accent);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  padding-top: 3px;
+}
+.protocol-list button > span {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  color: var(--on-accent);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.protocol-list button.is-done > span {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.protocol-list button.is-done strong {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.protocol-list strong,
+.rule-list strong {
+  font-size: 12px;
+}
+.protocol-list small {
+  grid-column: 3;
+}
+.protocol-list small,
+.rule-list small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+.timer-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin: 14px 0 4px;
+}
+.timer-actions .button {
+  width: 100%;
+  justify-content: center;
+  min-height: 38px;
+  padding-inline: 8px;
+}
+.movement-card details {
+  margin-top: 18px;
+  font-size: 12px;
+}
+.movement-card summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.yoga-sequence {
+  padding: 0;
+  list-style: none;
+}
+.yoga-sequence li {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.yoga-sequence li > span {
+  min-width: 45px;
+  color: var(--accent);
+  font-size: 10px;
+}
+.yoga-sequence strong,
+.yoga-sequence small {
+  display: block;
+}
+.yoga-sequence small {
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.grocery-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.scope-switch {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.scope-switch button {
+  min-height: 34px;
+  padding: 6px 10px;
+  color: var(--muted);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 10px;
+}
+.scope-switch button.selected {
+  color: var(--accent);
+  background: var(--tint);
+}
+
+@media (max-width: 900px) {
+  .glow-up-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .glow-up-habits {
+    grid-template-columns: 1fr;
+  }
+  .protocol-list button {
+    grid-template-columns: 48px 22px 1fr;
+  }
+  .timer-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grocery-actions {
+    align-items: stretch;
+    width: 100%;
+  }
+  .scope-switch {
+    flex: 1;
+  }
+  .scope-switch button {
+    flex: 1;
+  }
+}
+
+/* The NOVA template, connected to the real Wellness records. */
+.wellness-nova-live .page-heading {
+  margin-bottom: 30px;
+}
+.wellness-nova-live .page-heading .eyebrow,
+.wellness-nova-live .journey-kicker {
+  color: #a991ff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.18em;
+}
+.wellness-nova-live .page-heading h1 {
+  font-size: clamp(38px, 5vw, 62px);
+  font-weight: 300;
+  letter-spacing: -0.055em;
+  background: linear-gradient(90deg, #f7f5ff, #b8a4ff 70%, #8eeaff);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.wellness-nova-live .journey-toolbar {
+  position: sticky;
+  top: 62px;
+  z-index: 6;
+  padding: 8px;
+  border: 1px solid rgba(155, 132, 255, 0.2);
+  border-radius: 14px;
+  background: rgba(7, 9, 25, 0.82);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.2);
+}
+.wellness-nova-live .journey-tabs {
+  gap: 5px;
+}
+.wellness-nova-live .journey-tabs button {
+  color: #868bab;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.wellness-nova-live .journey-tabs button.selected {
+  color: #f4f0ff;
+  border-color: rgba(169, 145, 255, 0.35);
+  background: linear-gradient(
+    135deg,
+    rgba(120, 88, 222, 0.38),
+    rgba(45, 38, 91, 0.42)
+  );
+  box-shadow: inset 0 0 22px rgba(133, 100, 235, 0.12);
+}
+.wellness-nova-live .journey-card,
+.wellness-nova-live .journey-summary > button,
+.wellness-nova-live .journey-assistant,
+.wellness-nova-live .meal-card,
+.wellness-nova-live .recipe-card {
+  border-color: rgba(155, 137, 255, 0.2);
+  background: linear-gradient(
+    145deg,
+    rgba(20, 23, 52, 0.82),
+    rgba(8, 10, 27, 0.76)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 20px 65px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(20px);
+}
+.wellness-nova-live .journey-card,
+.wellness-nova-live .journey-assistant {
+  border-radius: 15px;
+}
+.wellness-nova-live .journey-hero {
+  min-height: 365px;
+  border-color: rgba(166, 145, 255, 0.24);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      circle at 26% 35%,
+      rgba(119, 82, 221, 0.26),
+      transparent 45%
+    ),
+    linear-gradient(135deg, rgba(20, 22, 50, 0.94), rgba(7, 9, 25, 0.9));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 28px 80px rgba(0, 0, 0, 0.28);
+}
+.wellness-nova-live .journey-hero h2 {
+  color: #f7f4ff;
+  font-size: clamp(38px, 4.5vw, 58px);
+  font-weight: 300;
+}
+.wellness-nova-live .journey-hero h2 em {
+  color: #b59cff;
+}
+.wellness-nova-live .journey-food-photo {
+  width: min(49%, 560px);
+}
+.wellness-nova-live .journey-food-photo img {
+  filter: saturate(0.88) contrast(1.04) brightness(0.82);
+}
+.wellness-nova-live .journey-food-photo:after {
+  background: linear-gradient(90deg, #11142f 0%, transparent 38%);
+}
+.wellness-nova-live .summary-icon {
+  color: #b39aff;
+  border: 1px solid rgba(160, 136, 255, 0.25);
+  background: rgba(127, 94, 230, 0.16);
+  box-shadow: 0 0 25px rgba(126, 91, 231, 0.12);
+}
+.wellness-nova-live .journey-summary strong,
+.wellness-nova-live .journey-card-heading h2,
+.wellness-nova-live .recipe-card h3 {
+  color: #f1effa;
+  font-weight: 400;
+}
+.wellness-nova-live .weight-chart {
+  padding: 18px 12px 4px;
+  border-radius: 12px;
+  background: radial-gradient(
+    circle at 50% 100%,
+    rgba(125, 91, 226, 0.15),
+    transparent 65%
+  );
+}
+.wellness-nova-live .chart-line,
+.wellness-nova-live .chart-goal {
+  filter: drop-shadow(0 0 6px rgba(157, 124, 255, 0.65));
+}
+.wellness-nova-live .recipe-art,
+.wellness-nova-live .recipe-card img {
+  filter: saturate(0.82) contrast(1.05);
+}
+.wellness-nova-live .grocery-grid > *,
+.wellness-nova-live .journey-rows > div,
+.wellness-nova-live .weekly-plan-grid article {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(7, 9, 24, 0.42);
+}
+.wellness-nova-live .weekly-plan-grid article.is-today {
+  border-color: rgba(174, 151, 255, 0.65);
+  box-shadow:
+    inset 0 0 28px rgba(132, 96, 228, 0.12),
+    0 0 28px rgba(105, 76, 204, 0.1);
+}
+.wellness-nova-live .journey-chat {
+  border-color: rgba(163, 140, 255, 0.36);
+  background: rgba(7, 9, 24, 0.62);
+}
+.wellness-nova-live .journey-chat button,
+.wellness-nova-live .button:not(.secondary):not(.danger) {
+  background: linear-gradient(135deg, #7256dc, #9d70e7);
+  box-shadow: 0 8px 24px rgba(112, 78, 220, 0.28);
+}
+@media (max-width: 760px) {
+  .wellness-nova-live .journey-toolbar {
+    top: 58px;
+  }
+  .wellness-nova-live .journey-hero {
+    min-height: 0;
+  }
+  .wellness-nova-live .journey-food-photo {
+    width: calc(100% + 80px);
+  }
+  .wellness-nova-live .journey-food-photo:after {
+    background: linear-gradient(180deg, #11142f 0%, transparent 40%);
+  }
+}
+.vegetarian-hero { min-height: 340px; height: 100%; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:32px; background:radial-gradient(ellipse at top,#375949,#111f25); color:#dfefde; }
+.vegetarian-hero h2 { font-size:38px; line-height:1.15; margin:24px 0 12px; }
+.vegetarian-hero small { max-width:260px; line-height:1.7; }

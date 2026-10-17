@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Check, Palette, X } from "lucide-react";
-export type Design = "coastal" | "editorial" | "midnight";
+export type Design = "studio" | "coastal" | "editorial" | "midnight";
 export function readDesigns(): Record<string, Design> {
   try {
     return JSON.parse(localStorage.getItem("homer-page-designs") || "{}");
@@ -9,6 +9,7 @@ export function readDesigns(): Record<string, Design> {
   }
 }
 const designs = [
+  { id: "studio", name: "Studio", note: "A fresh perspective", detail: "Warm paper · ink navigation · a little optimism" },
   {
     id: "coastal",
     name: "Coastal",
@@ -40,9 +41,6 @@ export function DesignPicker({
   const [open, setOpen] = useState(false);
   return (
     <div className="design-picker">
-      <a className="template-gallery-link" href="#Templates">
-        Explore layout templates <Palette size={14} />
-      </a>
       <button
         className="design-trigger"
         onClick={() => setOpen(!open)}
@@ -59,7 +57,7 @@ export function DesignPicker({
           <div className="design-gallery-heading">
             <div>
               <strong>Make this space yours.</strong>
-              <p>Three designs for {page}. Your choice stays with this page.</p>
+              <p>Choose a mood for {page}. Your choice stays with this page.</p>
             </div>
             <button
               className="icon-button"

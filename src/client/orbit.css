@@ -1,0 +1,794 @@
+/* Cinematic sci-fi workspace. Deliberately excluded from the Today page. */
+.workspace-theme.studio-shell.orbit-shell {
+  --canvas: #060b18;
+  --surface: #0e172b;
+  --surface-raised: #15213a;
+  --ink: #eaf3ff;
+  --muted: #a2b3cd;
+  --border: #24344e;
+  --accent: #74d9ff;
+  --green: var(--accent);
+  --tint: #16314a;
+  --on-accent: #071322;
+  --warm: #f5bf83;
+  --warm-bg: #342b2c;
+  --danger: #ffabae;
+  --danger-bg: #351b2a;
+  --sidebar-width: 216px;
+  background:
+    radial-gradient(ellipse at 75% 5%, #18305355, transparent 40%),
+    linear-gradient(90deg, #41629208 1px, transparent 1px),
+    linear-gradient(#41629208 1px, transparent 1px), var(--canvas);
+  background-size:
+    auto,
+    48px 48px,
+    48px 48px,
+    auto;
+  color: var(--ink);
+}
+.workspace-theme.studio-shell.orbit-shell[data-page="Wellness"] {
+  --accent: #73ead6;
+  --tint: #12373d;
+}
+.workspace-theme.studio-shell.orbit-shell[data-page="Journal"] {
+  --accent: #c2a6ff;
+  --tint: #272440;
+}
+.workspace-theme.studio-shell.orbit-shell[data-page="Money"] {
+  --accent: #8bded2;
+  --tint: #17343c;
+}
+.workspace-theme.studio-shell.orbit-shell[data-page="Applications"] {
+  --accent: #a9b8ff;
+  --tint: #202d50;
+}
+.workspace-theme.studio-shell.orbit-shell .sidebar {
+  background:
+    radial-gradient(ellipse at 10% 80%, #26365340, transparent 55%),
+    linear-gradient(180deg, #070d1b, #090f22);
+  border-right: 1px solid #293855;
+  box-shadow: 8px 0 60px #0003;
+  padding-inline: 13px;
+}
+.workspace-theme.studio-shell.orbit-shell .brand {
+  color: #e8f4ff;
+  font-size: 21px;
+  letter-spacing: 4px;
+  padding-inline: 10px;
+}
+.workspace-theme.studio-shell.orbit-shell .brand-mark {
+  color: #83ddff;
+  text-shadow: 0 0 22px #69caff8c;
+}
+.workspace-theme.studio-shell.orbit-shell .brand-sub {
+  color: #8ba4c5;
+  font-size: 6px;
+  letter-spacing: 1.8px;
+}
+.workspace-theme.studio-shell.orbit-shell .workspace-label {
+  color: #7992b4;
+  font: 9px/1.5 monospace;
+  letter-spacing: 2px;
+}
+.workspace-theme.studio-shell.orbit-shell .nav-item {
+  color: #aebdd5;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 12px;
+  position: relative;
+}
+.workspace-theme.studio-shell.orbit-shell .nav-item:hover {
+  color: #fff;
+  background: #172a465e;
+  border-color: #284261;
+}
+.workspace-theme.studio-shell.orbit-shell .nav-item.active {
+  background: linear-gradient(100deg, #254363, #152438);
+  color: #d7f6ff;
+  border-color: #547f9d;
+  box-shadow:
+    inset 2px 0 #80e2ff,
+    0 0 24px #238ad514;
+}
+.workspace-theme.studio-shell.orbit-shell .nav-item.active svg {
+  color: #88e1ff;
+}
+.workspace-theme.studio-shell.orbit-shell :is(.local-status, .user-box) {
+  color: #dcecff;
+  border-color: #26364b;
+}
+.workspace-theme.studio-shell.orbit-shell
+  :is(.local-status small, .user-box small) {
+  color: #91a8c4;
+}
+.workspace-theme.studio-shell.orbit-shell .sidebar .avatar {
+  background: linear-gradient(135deg, #294568, #37315a);
+  border-color: #54688b;
+  color: #ddecff;
+}
+.workspace-theme.studio-shell.orbit-shell .sidebar .status-dot {
+  background: #7cdbc2;
+  box-shadow: 0 0 8px #7cdbc250;
+}
+.workspace-theme.studio-shell.orbit-shell .topbar {
+  height: 66px;
+  border-bottom: 1px solid #26344a;
+  background: #080f20de;
+  backdrop-filter: blur(20px);
+}
+.workspace-theme.studio-shell.orbit-shell .breadcrumbs {
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  color: #a0b2ce;
+}
+.workspace-theme.studio-shell.orbit-shell .breadcrumbs strong {
+  color: #e2f0ff;
+}
+.workspace-theme.studio-shell.orbit-shell main {
+  padding: 26px 30px 46px;
+  max-width: 1600px;
+}
+.workspace-theme.studio-shell.orbit-shell .page-heading {
+  border: 1px solid #3b526d;
+  border-radius: 20px;
+  padding: 42px 36px 64px;
+  min-height: 300px;
+  margin: 0 0 18px;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 20px;
+  background: #091120;
+  box-shadow: 0 16px 50px #0003;
+}
+.workspace-theme.studio-shell.orbit-shell .page-heading::after {
+  display: none;
+}
+.workspace-theme.studio-shell.orbit-shell .page-heading > div:first-child {
+  background: none;
+  padding: 0;
+  max-width: 62%;
+  flex: 1;
+}
+.workspace-theme.studio-shell.orbit-shell .page-heading h1 {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: clamp(34px, 3.6vw, 54px);
+  font-weight: 600;
+  letter-spacing: -2px;
+  line-height: 1.08;
+  margin: 16px 0;
+  color: #f1f6ff;
+  text-shadow: 0 3px 25px #0008;
+  max-width: 590px;
+}
+.workspace-theme.studio-shell.orbit-shell .page-heading p {
+  color: #c0cee0;
+  font-size: 13px;
+  max-width: 430px;
+  line-height: 1.8;
+  text-shadow: 0 1px 8px #000;
+}
+.workspace-theme.studio-shell.orbit-shell .eyebrow {
+  font: 9px/1.5 monospace;
+  letter-spacing: 2.5px;
+  color: var(--accent);
+}
+.workspace-theme.studio-shell.orbit-shell .page-heading > .button {
+  align-self: flex-end;
+  margin-bottom: 10px;
+  margin-left: auto;
+  box-shadow: 0 0 30px #0005;
+  z-index: 3;
+}
+.workspace-theme.studio-shell.orbit-shell .page-heading > .orbit-backdrop {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.orbit-backdrop > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  display: block;
+}
+.orbit-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #071020f5 0%,
+      #081121c9 29%,
+      #0812222b 68%,
+      #06101c30
+    ),
+    linear-gradient(0deg, #050c18e8, transparent 50%);
+}
+.orbit-backdrop .orbit-coordinate {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #e0f0ff;
+  font: 9px monospace;
+  letter-spacing: 2px;
+  padding: 8px 11px;
+  border: 1px solid #c3dfff59;
+  border-radius: 5px;
+  background: #07112255;
+}
+.orbit-backdrop figcaption {
+  position: absolute;
+  left: 36px;
+  right: 26px;
+  bottom: 20px;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+}
+.orbit-backdrop figcaption > span {
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: #bed0e3;
+}
+.orbit-backdrop figcaption > a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 9px;
+  color: #d1e1ef;
+  pointer-events: auto;
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: #08122499;
+}
+.orbit-deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.orbit-deck > button {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  height: 153px;
+  border: 1px solid #435574;
+  border-radius: 13px;
+  overflow: hidden;
+  padding: 18px;
+  text-align: left;
+  background: #142138;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.orbit-deck > button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #030919ed, #07142615 75%),
+    linear-gradient(180deg, #061223b0, transparent 65%);
+}
+.orbit-deck img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  transition: transform 0.4s;
+}
+.orbit-deck > button:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
+}
+.orbit-deck > button:hover img {
+  transform: scale(1.045);
+}
+.orbit-tile-index {
+  font: 9px/1.5 monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  color: #e0edff;
+  text-shadow: 0 1px 8px #000;
+}
+.orbit-tile-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  color: #f1f8ff;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  line-height: 1.3;
+}
+.orbit-tile-title svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.workspace-theme.studio-shell.orbit-shell
+  :is(
+    .panel,
+    .journey-card,
+    .candidate-card,
+    .journey-assistant,
+    .studio-overview
+  ) {
+  background: linear-gradient(130deg, #101c30ed, #0b1324f7);
+  border: 1px solid #2a3b56;
+  border-radius: 14px;
+  box-shadow:
+    0 8px 32px #0002,
+    inset 0 1px #9abbef06;
+}
+.workspace-theme.studio-shell.orbit-shell
+  :is(h2, h3, .empty h3, .studio-overview-note p, .journal-text) {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+.workspace-theme.studio-shell.orbit-shell :is(.panel h2, .journey-card h2) {
+  color: #e6f1ff;
+  font-size: 18px;
+  font-weight: 550;
+}
+.workspace-theme.studio-shell.orbit-shell .studio-overview {
+  padding: 17px 22px;
+  margin-bottom: 20px;
+}
+.orbit-shell .studio-overview-note p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #c5d7ee;
+}
+.orbit-shell .studio-spark {
+  font-size: 32px;
+  text-shadow: 0 0 20px #58c8ff45;
+}
+.orbit-shell .studio-metrics strong {
+  font:
+    500 23px/1.3 "Avenir Next",
+    sans-serif;
+  color: #e5f1ff;
+}
+.orbit-shell .studio-metrics span {
+  color: #9fb3d0;
+}
+.workspace-theme.studio-shell.orbit-shell .button {
+  color: #071427;
+  background: linear-gradient(120deg, var(--accent), #a9baff);
+  border: 1px solid #c7e9ff7a;
+  border-radius: 8px;
+  font-weight: 650;
+  min-height: 42px;
+  box-shadow: 0 4px 20px #3187c319;
+}
+.workspace-theme.studio-shell.orbit-shell .button.secondary {
+  color: #cce5ff;
+  background: #15253b;
+  border: 1px solid #37506e;
+  box-shadow: none;
+}
+.workspace-theme.studio-shell.orbit-shell .button.text {
+  color: var(--accent);
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.workspace-theme.studio-shell.orbit-shell .button.danger-text {
+  color: #ffb2b9;
+}
+.workspace-theme.studio-shell.orbit-shell :is(input, textarea, select) {
+  color: #e2edff;
+  background: #0a1223;
+  border: 1px solid #344665;
+  color-scheme: dark;
+  border-radius: 8px;
+}
+.workspace-theme.studio-shell.orbit-shell input::placeholder,
+.workspace-theme.studio-shell.orbit-shell textarea::placeholder {
+  color: #8b9fbc;
+}
+.orbit-shell .field > span {
+  color: #afc1dc;
+}
+.orbit-shell .tabs button.selected,
+.orbit-shell .journey-tabs button.selected {
+  background: #233953;
+  color: #c4f0ff;
+  border-color: #5382a5;
+}
+.orbit-shell .tabs,
+.orbit-shell .journey-tabs {
+  border-color: #2b4160;
+}
+.workspace-theme.studio-shell.orbit-shell .callout {
+  background: #18243b;
+  color: #bcd0eb;
+  border: 1px solid #304764;
+}
+.workspace-theme.studio-shell.orbit-shell .companion-strip {
+  background: linear-gradient(100deg, #1b2541, #132534);
+  border: 1px solid #394669;
+}
+.orbit-shell .companion-strip h3 {
+  color: #e6eaff;
+}
+.orbit-shell .studio-section-index {
+  border-color: #273b58;
+}
+.orbit-shell .studio-section-index button {
+  background: #0e1a2e;
+  border: 1px solid #2e435f;
+  color: #aec2de;
+  border-radius: 6px;
+  font-size: 10px;
+}
+.orbit-shell .studio-section-index button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.orbit-shell .studio-record-tools > label {
+  background: #0b1425;
+  border-color: #334762;
+  border-radius: 8px;
+}
+.workspace-theme.studio-shell.orbit-shell .studio-record-tools input {
+  background: transparent;
+}
+.orbit-shell .studio-settings-group {
+  border-color: #2b3b54;
+}
+.orbit-shell .studio-settings-group > summary {
+  color: #dceaff;
+}
+.workspace-theme.studio-shell.orbit-shell .empty-symbol {
+  color: var(--accent);
+  background: #152940;
+  border: 1px solid #38506b;
+}
+.orbit-shell .empty h3 {
+  font-weight: 400;
+  letter-spacing: -0.5px;
+}
+.orbit-shell .journal-grid .panel {
+  border-top: 2px solid #9d81e5;
+  background: linear-gradient(145deg, #1b2039, #0d1729);
+}
+.orbit-shell .journal-text {
+  font-size: 16px;
+  line-height: 1.9;
+  color: #cbd7ee;
+}
+.orbit-shell .money-total {
+  color: #a0f3dd !important;
+  font-family: "Avenir Next", sans-serif;
+}
+.orbit-shell table th {
+  background: #17223a;
+  color: #98aecb;
+  border-color: #2c3d56;
+}
+.orbit-shell table td {
+  border-color: #24344d;
+}
+.orbit-shell table tbody tr:hover {
+  background: #14243b;
+}
+.orbit-shell .bar-track {
+  background: #172944;
+}
+.orbit-shell .bar-track > * {
+  background: linear-gradient(90deg, #488eba, #85e1e0);
+}
+.workspace-theme.studio-shell.orbit-shell .journey-hero {
+  background: linear-gradient(120deg, #10333c, #0c1a2e);
+  border-color: #2d555d;
+}
+.workspace-theme.studio-shell.orbit-shell .journey-hero h2 {
+  font-family: "Avenir Next", sans-serif;
+  font-size: 35px;
+  color: #e2f9f4;
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+.workspace-theme.studio-shell.orbit-shell .journey-hero p {
+  color: #afd1d1;
+}
+.workspace-theme.studio-shell.orbit-shell .journey-quote {
+  color: #9ce7d6;
+}
+.orbit-shell .journey-food-photo img {
+  filter: none;
+}
+.orbit-shell .journey-food-photo figcaption {
+  background: #091c29c9;
+  color: #d0e9ed;
+}
+.orbit-shell .journey-toolbar {
+  background: #0b1628;
+  border: 1px solid #2b405b;
+  border-radius: 12px;
+}
+.orbit-shell .journey-summary > button {
+  background: #0f2132;
+  border-color: #2c4559;
+}
+.orbit-shell .journey-summary strong {
+  color: #e2f8fa;
+}
+.orbit-shell .week-grid > div {
+  background: #14243b;
+  border: 1px solid #2d4769;
+}
+.orbit-shell .week-grid .weekend {
+  background: #203146;
+}
+.orbit-shell .curriculum {
+  border-color: #2c3e57;
+}
+.orbit-shell .action-row:hover {
+  background: #19314a;
+}
+.orbit-shell .upload-box {
+  border-color: #4b6d92;
+  background: #15243a;
+}
+.workspace-theme.studio-shell.orbit-shell .studio-find {
+  color: #afc4e1;
+  background: #101d32;
+  border: 1px solid #304967;
+  border-radius: 7px;
+}
+.orbit-shell .studio-find kbd {
+  border-color: #3b516e;
+  color: #c6d9ed;
+}
+.orbit-shell .studio-finder {
+  background: #0c1628;
+  border-color: #40567c;
+  box-shadow: 0 0 70px #568fe324;
+}
+.orbit-shell .studio-finder::backdrop {
+  background: #020716bb;
+}
+.orbit-shell .studio-find-result:hover {
+  background: #1b304b;
+}
+.orbit-shell .studio-find-result strong {
+  color: #e0eeff;
+}
+.orbit-shell .chat-header {
+  background: #101b31;
+}
+.orbit-shell .messages {
+  background:
+    radial-gradient(ellipse at top right, #31225922, transparent 70%), #090f20;
+}
+.orbit-shell .message > div {
+  background: #121d31;
+  border-color: #2d3e5b;
+  border-radius: 4px 16px 16px;
+}
+.orbit-shell .message.user > div {
+  background: linear-gradient(125deg, #20354f, #302b50);
+  border: 1px solid #475078;
+}
+.orbit-shell .message-avatar {
+  color: #a7dfff;
+  background: #1d2c46;
+}
+.orbit-shell .chat-composer {
+  background: #0c182a;
+  border-color: #3e6183;
+  box-shadow: 0 0 22px #569adb0c;
+}
+.workspace-theme.studio-shell.orbit-shell .chat-composer input {
+  background: transparent;
+  border: 0;
+}
+.orbit-shell .prompt-grid button {
+  background: #142039;
+  border-color: #33486b;
+}
+.orbit-shell .prompt-grid button:hover {
+  border-color: var(--accent);
+  background: #1e3450;
+}
+.workspace-theme.studio-shell.orbit-shell .modal {
+  background: #0d182b;
+  border: 1px solid #3b5477;
+  box-shadow: 0 24px 100px #0009;
+}
+.workspace-theme.studio-shell.orbit-shell .modal-heading {
+  background: #111f35;
+}
+.orbit-shell .orbit-credits {
+  margin-top: 32px;
+  border-top: 1px solid #293b55;
+  padding-top: 18px;
+  color: #8da6c5;
+  font-size: 11px;
+}
+.orbit-credits summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  width: fit-content;
+}
+.orbit-credits p {
+  margin-top: 16px;
+}
+.orbit-credits > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.orbit-credits a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 10px;
+  color: #a5bddb;
+}
+.orbit-shell footer {
+  color: #8ca2bf;
+  border-color: #273954;
+}
+.orbit-shell[data-page="Chat"] .page-heading {
+  min-height: 230px;
+  padding-top: 30px;
+  padding-bottom: 48px;
+}
+.orbit-shell[data-page="Chat"] .orbit-deck > button {
+  height: 112px;
+}
+.orbit-shell[data-page="Chat"] .messages {
+  height: 45vh;
+}
+@media (min-width: 981px) {
+  .workspace-theme.studio-shell.orbit-shell[data-page="Chat"] main {
+    max-width: 1600px;
+  }
+}
+@media (max-width: 1100px) {
+  .orbit-tile-title {
+    font-size: 15px;
+  }
+  .orbit-backdrop figcaption > span {
+    max-width: 65%;
+  }
+}
+@media (max-width: 980px) {
+  .workspace-theme.studio-shell.orbit-shell main {
+    padding: 22px 24px 40px;
+  }
+  .workspace-theme.studio-shell.orbit-shell .page-heading {
+    min-height: 290px;
+  }
+  .workspace-theme.studio-shell.orbit-shell .page-heading > div:first-child {
+    max-width: 75%;
+  }
+  .orbit-deck > button {
+    height: 140px;
+    padding: 15px;
+  }
+}
+@media (max-width: 600px) {
+  .workspace-theme.studio-shell.orbit-shell main {
+    padding: 16px 14px 32px;
+  }
+  .workspace-theme.studio-shell.orbit-shell .topbar {
+    height: 62px;
+    padding-inline: 14px;
+  }
+  .workspace-theme.studio-shell.orbit-shell .page-heading {
+    min-height: 340px;
+    padding: 55px 22px 58px;
+    border-radius: 15px;
+    gap: 13px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .workspace-theme.studio-shell.orbit-shell .page-heading > div:first-child {
+    max-width: 100%;
+    width: 100%;
+  }
+  .workspace-theme.studio-shell.orbit-shell .page-heading h1 {
+    font-size: 36px;
+    letter-spacing: -1.3px;
+    max-width: 100%;
+  }
+  .workspace-theme.studio-shell.orbit-shell .page-heading p {
+    font-size: 12px;
+    color: #d0def2;
+  }
+  .workspace-theme.studio-shell.orbit-shell .page-heading > .button {
+    margin: 0;
+    align-self: flex-start;
+  }
+  .orbit-backdrop::after {
+    background:
+      linear-gradient(90deg, #071020c9, #08112150),
+      linear-gradient(0deg, #050c18f5, transparent 85%);
+  }
+  .orbit-backdrop .orbit-coordinate {
+    top: 13px;
+    right: 13px;
+    font-size: 8px;
+    padding: 6px 8px;
+  }
+  .orbit-backdrop figcaption {
+    left: 22px;
+    right: 14px;
+    bottom: 14px;
+  }
+  .orbit-backdrop figcaption > span {
+    display: none;
+  }
+  .orbit-backdrop figcaption > a {
+    margin-left: auto;
+    font-size: 8px;
+  }
+  .orbit-deck {
+    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 18px;
+  }
+  .orbit-deck > button {
+    height: 132px;
+    padding: 13px;
+  }
+  .orbit-deck > button:first-child {
+    grid-column: span 2;
+    height: 140px;
+  }
+  .orbit-tile-index {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+  }
+  .orbit-tile-title {
+    font-size: 14px;
+  }
+  .orbit-tile-title svg {
+    width: 15px;
+  }
+  .workspace-theme.studio-shell.orbit-shell .studio-overview {
+    padding: 18px;
+  }
+  .workspace-theme.studio-shell.orbit-shell .page-heading .eyebrow {
+    font-size: 8px;
+  }
+  .orbit-shell[data-page="Chat"] .page-heading {
+    min-height: 235px;
+  }
+  .orbit-shell[data-page="Chat"] .orbit-deck {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  .orbit-shell[data-page="Chat"] .orbit-deck > button {
+    flex: 0 0 210px;
+    height: 110px;
+  }
+  .workspace-theme.studio-shell.orbit-shell .journey-hero h2 {
+    font-size: 29px;
+  }
+}

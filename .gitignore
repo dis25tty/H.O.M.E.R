@@ -2,6 +2,9 @@ node_modules/
 dist/
 private/
 .env
+.env.local
+.vercel/
+.supabase/
 *.sqlite*
 *.astra-backup
 .venv/
@@ -10,3 +13,10 @@ test-results/
 playwright-report/
 
 *.homer-backup
+.vercel
+.env*
+
+# Private credentials, personal seeds, and local screenshots
+client_secret*.json
+supabase/migrations/*seed_personal*
+output/

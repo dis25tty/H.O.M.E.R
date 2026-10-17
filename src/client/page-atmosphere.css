@@ -1,0 +1,250 @@
+/* Page-specific artwork and palettes, shared across the full scroll depth. */
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell,
+.app-shell.home-violet.page-atmosphere-shell {
+  --accent: var(--page-accent);
+  --green: var(--page-accent);
+  --canvas: var(--page-base);
+  --surface: var(--page-panel);
+  --surface-raised: var(--page-raised);
+  --border: var(--page-border);
+  --tint: var(--page-raised);
+  --on-accent: var(--page-base);
+}
+.app-shell.page-atmosphere-shell main.themed-page {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100vh - 66px);
+  background: var(--page-base);
+}
+.page-atmosphere-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.page-atmosphere-background > div {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--page-base) 32%, transparent), transparent 70%), var(--page-art);
+  background-position: center, center right;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.app-shell.page-atmosphere-shell .sidebar .nav-item.active {
+  background: linear-gradient(110deg, var(--page-raised), color-mix(in srgb, var(--page-panel) 70%, transparent));
+  border-color: var(--page-border);
+  box-shadow: inset 2px 0 var(--page-accent);
+  color: #f0f2ef;
+}
+.app-shell.page-atmosphere-shell .sidebar .nav-item.active svg { color: var(--page-accent); }
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .page-heading {
+  border: 0;
+  border-radius: 0;
+  padding: 34px 22px 42px;
+  min-height: 245px;
+  margin-bottom: 22px;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .page-heading > div:first-child {
+  max-width: 72%;
+  background: none;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .page-heading h1 {
+  font-family: var(--page-heading-font);
+  font-size: clamp(36px, 4.3vw, 66px);
+  font-weight: 500;
+  letter-spacing: -1.8px;
+  line-height: 1.08;
+  color: #f6f1e8;
+  text-shadow: 0 4px 24px #0009;
+  max-width: 760px;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .page-heading p {
+  color: #d0d7d8;
+  max-width: 500px;
+  font-size: 14px;
+  text-shadow: 0 2px 12px #000;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .page-heading .eyebrow {
+  color: var(--page-accent);
+  font-size: 10px;
+  letter-spacing: 2.8px;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell :is(
+  .panel, .journey-card, .candidate-card, .journey-assistant, .studio-overview,
+  .academy-hero, .academy-card, .journey-hero, .vegetarian-hero, .companion-strip
+) {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--page-raised) 95%, transparent),
+    color-mix(in srgb, var(--page-panel) 96%, transparent));
+  border: 1px solid color-mix(in srgb, var(--page-border) 80%, transparent);
+  border-radius: 8px 22px 8px 22px;
+  box-shadow: 0 16px 45px #00000030, inset 0 1px #ffffff08;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell :is(
+  .panel h2, .journey-card h2, .journey-hero h2, .academy-hero h2,
+  .studio-overview-note p, .academy-card h3
+) {
+  color: #f1eee5;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell :is(.journey-hero h2 em, .academy-hero h2 em) { color: var(--page-accent); }
+.app-shell.page-atmosphere-shell .govt-academy { --academy-accent: var(--page-accent); }
+.app-shell.page-atmosphere-shell .academy-summary progress { accent-color: var(--page-accent); }
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell :is(.studio-overview, .academy-hero) { border-top-color: var(--page-accent); }
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .button {
+  background: var(--page-accent);
+  border-color: color-mix(in srgb, var(--page-accent) 80%, white);
+  color: var(--page-base);
+  box-shadow: 0 4px 20px #0002;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .button.secondary {
+  background: var(--page-raised);
+  border-color: var(--page-border);
+  color: #e4e9e8;
+  box-shadow: none;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .button.text {
+  background: transparent;
+  border-color: transparent;
+  color: var(--page-accent);
+  box-shadow: none;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .button.danger-text { color: #ffb2b9; }
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell :is(input, select, textarea) {
+  background-color: color-mix(in srgb, var(--page-base) 88%, var(--page-panel));
+  border-color: var(--page-border);
+  color: #e4e9e8;
+  color-scheme: dark;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell :is(.tabs, .journey-tabs, .studio-section-index) { border-color: var(--page-border); }
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell :is(.tabs button.selected, .journey-tabs button.selected, .academy-tabs button[aria-current="page"]) {
+  background: var(--page-raised);
+  border-color: var(--page-accent);
+  color: var(--page-accent);
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .studio-section-index button {
+  background: var(--page-panel);
+  border-color: var(--page-border);
+  color: #ccd7d5;
+}
+.app-shell.page-atmosphere-shell .orbit-deck > button { border-color: var(--page-border); border-radius: 8px 20px; }
+.app-shell.page-atmosphere-shell .orbit-deck > button:hover { border-color: var(--page-accent); }
+.app-shell.page-atmosphere-shell .orbit-deck > button::after {
+  background: linear-gradient(0deg, var(--page-base), transparent 90%), linear-gradient(180deg, #06122399, transparent 65%);
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell :is(.callout, .academy-example, .academy-question, .academy-queue) {
+  background: color-mix(in srgb, var(--page-raised) 85%, transparent);
+  border-color: var(--page-border);
+  color: #d0dad7;
+}
+.app-shell.page-atmosphere-shell .orbit-credits { border-color: var(--page-border); }
+/* Purposeful variations beyond color. */
+.app-shell.page-atmosphere-shell[data-page="Journal"] .panel { border-radius: 4px 28px 28px 4px; border-left: 2px solid var(--page-accent); }
+.app-shell.page-atmosphere-shell[data-page="Money"] .panel { border-radius: 10px; border-top: 2px solid var(--page-accent); }
+.app-shell.page-atmosphere-shell[data-page="Settings"] .panel { border-radius: 12px; }
+.app-shell.page-atmosphere-shell[data-page="Learning"] .panel { border-left: 2px solid var(--page-accent); }
+.app-shell.home-violet.page-atmosphere-shell main.home-page { padding-bottom: 40px; }
+.app-shell.home-violet.page-atmosphere-shell .ambient-home { background: none; }
+.app-shell.home-violet.page-atmosphere-shell .ambient-input {
+  background: #0c1a30ed;
+  border-color: #83bbd66b;
+  box-shadow: 0 10px 40px #0007, 0 0 30px #77cfff12;
+}
+.app-shell.home-violet.page-atmosphere-shell .ambient-suggestions button,
+.app-shell.home-violet.page-atmosphere-shell .ambient-voice > button {
+  background: #101f35e8;
+  border-color: #496b8b;
+  color: #d3e3ef;
+}
+.app-shell.home-violet.page-atmosphere-shell .ambient-response {
+  background: #101f35f0;
+  border: 1px solid #496b8b;
+  border-radius: 18px;
+  padding: 24px;
+}
+@media (max-width: 700px) {
+  .page-atmosphere-background > div { background-position: center, 65% center; }
+  .app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .page-heading {
+    padding: 22px 4px 30px;
+    min-height: 210px;
+    gap: 18px;
+  }
+  .app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .page-heading > div:first-child { max-width: 100%; flex-basis: 100%; }
+  .app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .page-heading h1 { font-size: 36px; letter-spacing: -1px; }
+  .app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .page-heading p { max-width: 310px; }
+  .app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .page-heading > .button { margin-left: 0; }
+}
+
+/* Long-form roadmaps, records, and tables inherit the page palette too. */
+.app-shell.page-atmosphere-shell .roadmap { --roadmap-accent: var(--page-accent); }
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .roadmap {
+  background: color-mix(in srgb, var(--page-panel) 96%, transparent);
+  border-color: var(--page-border);
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .roadmap-hero {
+  background: linear-gradient(120deg, var(--page-raised), var(--page-panel));
+}
+.app-shell.page-atmosphere-shell :is(.roadmap-rules, .roadmap-schedule, .roadmap-stage-body) {
+  background: color-mix(in srgb, var(--page-raised) 65%, transparent);
+  border-color: color-mix(in srgb, var(--page-border) 70%, transparent);
+}
+.app-shell.page-atmosphere-shell .roadmap .is-done .roadmap-stage-body { border-color: var(--page-accent); }
+.app-shell.page-atmosphere-shell :is(.roadmap p, .roadmap li, .roadmap .roadmap-note, .govt-academy p) { color: #c6d1ce; }
+.app-shell.page-atmosphere-shell .studio-record-tools > label { background: var(--page-panel); border-color: var(--page-border); }
+.app-shell.page-atmosphere-shell .studio-settings-group { border-color: var(--page-border); }
+.app-shell.page-atmosphere-shell table th { background: var(--page-raised); color: #bdcccb; border-color: var(--page-border); }
+.app-shell.page-atmosphere-shell table td { border-color: color-mix(in srgb, var(--page-border) 50%, transparent); }
+.app-shell.page-atmosphere-shell table tbody tr:hover { background: var(--page-raised); }
+.app-shell.page-atmosphere-shell .bar-track { background: var(--page-raised); }
+.app-shell.page-atmosphere-shell .bar-track > * { background: var(--page-accent); }
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .empty-symbol {
+  background: var(--page-raised);
+  border-color: var(--page-border);
+  color: var(--page-accent);
+}
+.app-shell.page-atmosphere-shell .academy-question input:checked { accent-color: var(--page-accent); }
+.app-shell.page-atmosphere-shell .academy-queue > span { color: var(--page-accent); }
+.app-shell.page-atmosphere-shell .academy-summary { background: color-mix(in srgb, var(--page-base) 25%, transparent); }
+.app-shell.page-atmosphere-shell[data-page="Journal"] .journal-text { font-family: Georgia, serif; font-size: 18px; color: #e2dcf0; }
+.app-shell.page-atmosphere-shell[data-page="Journal"] .journal-grid .panel { border-top-color: var(--page-border); }
+.app-shell.home-violet.page-atmosphere-shell .ambient-greeting,
+.app-shell.home-violet.page-atmosphere-shell .ambient-overline { text-shadow: 0 2px 16px #000; }
+.app-shell.home-violet.page-atmosphere-shell :is(.ambient-suggestions button, .ambient-voice > button) { padding: 8px 12px; border-radius: 7px; border-width: 1px; border-style: solid; }
+.app-shell.home-violet.page-atmosphere-shell .ambient-status { color: #bdcadd; text-shadow: 0 1px 8px #000; }
+
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .chat-header {
+  background: var(--page-panel);
+  border-color: var(--page-border);
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .messages {
+  background: color-mix(in srgb, var(--page-base) 93%, transparent);
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .message > div {
+  background: var(--page-panel);
+  border-color: var(--page-border);
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .message.user > div {
+  background: var(--page-raised);
+  border-color: var(--page-border);
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell :is(.chat-composer, .prompt-grid button) {
+  background: var(--page-panel);
+  border-color: var(--page-border);
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .chat-composer input { background: transparent; border: 0; }
+.app-shell.page-atmosphere-shell .message-avatar { background: var(--page-raised); color: var(--page-accent); }
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .modal { background: var(--page-panel); border-color: var(--page-border); }
+.app-shell.workspace-theme.studio-shell.orbit-shell.page-atmosphere-shell .modal-heading { background: var(--page-raised); }
+
+
+/* Home keeps the live central orb as its single focal point. */
+.app-shell.home-violet .page-atmosphere-background > div {
+  background-image:
+    radial-gradient(ellipse at 15% 10%, #294b6e26, transparent 55%),
+    radial-gradient(ellipse at 90% 90%, #47377628, transparent 55%),
+    linear-gradient(150deg, #080f20, #0b1224 55%, #100e20);
+  background-size: cover;
+}

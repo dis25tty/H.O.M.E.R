@@ -1042,12 +1042,13 @@ test("placeholder replies retry without tools and subsequent conversation still 
   const s = setup(t);
   s.set("profile", { ...defaults, ollama: true });
   s.put("chat", { role: "assistant", text: "none" });
+  s.put("chat", { role: "assistant", text: "tool" });
   const old = globalThis.fetch;
   t.after(() => {
     globalThis.fetch = old;
   });
   const replies = [
-    "none",
+    "tool",
     "Good morning! How are you today?",
     "Glad to hear it.",
     "",
@@ -1058,7 +1059,7 @@ test("placeholder replies retry without tools and subsequent conversation still 
     const body = JSON.parse(String(options?.body));
     assert.ok(
       !body.messages.some(
-        (m: any) => m.role === "assistant" && m.content === "none",
+        (m: any) => m.role === "assistant" && ["none", "tool"].includes(m.content),
       ),
     );
     return new Response(
@@ -1074,7 +1075,7 @@ test("placeholder replies retry without tools and subsequent conversation still 
     );
   };
   assert.equal(
-    (await chat(s, "Good morning")).reply,
+    (await chat(s, "I’m home")).reply,
     "Good morning! How are you today?",
   );
   assert.equal((await chat(s, "I'm doing well")).reply, "Glad to hear it.");

@@ -255,12 +255,14 @@ function CandidateCard({
   onPrepare,
   onDetails,
   onAnalyze,
+  onDecision,
   busy,
 }: {
   job: Data;
   onPrepare: (j: Data) => void;
   onDetails: (j: Data) => void;
   onAnalyze: (j: Data) => void;
+  onDecision: (j: Data, decision: "New" | "Accepted" | "Rejected") => void;
   busy: boolean;
 }) {
   return (
@@ -276,7 +278,7 @@ function CandidateCard({
             "signal-badge " + (j.fit.eligible ? "positive" : "caution")
           }
         >
-          {j.fit.eligible ? "MATCH" : "REVIEW"}
+          {j.decision === "Accepted" ? "ACCEPTED" : j.decision === "Rejected" ? "REJECTED" : j.fit.eligible ? "MATCH" : "REVIEW"}
         </span>
       </div>
       <h2>{j.title}</h2>
@@ -329,12 +331,12 @@ function CandidateCard({
           </summary>
           <div className="prose-output">{j.aiBrief}</div>
           <small>
-            Grounded in your resume and saved listing · review AI suggestions
+            {j.aiBriefSource || "Evidence check"} · review before applying
           </small>
         </details>
       )}
       <div className="candidate-actions">
-        <button className="button" disabled={busy} onClick={() => onPrepare(j)}>
+        <button className="button" disabled={busy || j.decision === "Rejected"} onClick={() => onPrepare(j)}>
           Prepare packet
           <ArrowRight size={14} />
         </button>
@@ -346,6 +348,15 @@ function CandidateCard({
           <Sparkles size={14} />
           {j.aiBrief ? "Refresh insight" : "Analyze fit"}
         </button>
+        {j.decision !== "Accepted" && (
+          <button className="button secondary" disabled={busy} onClick={() => onDecision(j, "Accepted")}>Accept</button>
+        )}
+        {j.decision !== "Rejected" && (
+          <button className="button secondary" disabled={busy} onClick={() => onDecision(j, "Rejected")}>Reject</button>
+        )}
+        {j.decision && j.decision !== "New" && (
+          <button className="button secondary" disabled={busy} onClick={() => onDecision(j, "New")}>Move to New</button>
+        )}
         <button
           className="icon-button"
           onClick={() => onDetails(j)}
@@ -366,6 +377,7 @@ export function JobRadar({
   onPrepare,
   onDetails,
   onAnalyze,
+  onDecision,
   onScan,
   onAdd,
   busy,
@@ -375,6 +387,7 @@ export function JobRadar({
   onPrepare: (j: Data) => void;
   onDetails: (j: Data) => void;
   onAnalyze: (j: Data) => void;
+  onDecision: (j: Data, decision: "New" | "Accepted" | "Rejected") => void;
   onScan: () => void;
   onAdd: () => void;
   busy: boolean;
@@ -397,6 +410,7 @@ export function JobRadar({
   const providers = d.discovery?.providers || [];
   const jobs = relevant.filter(
     (j: Data) =>
+      (tab === "matches" ? !j.decision || j.decision === "New" : tab === "accepted" ? j.decision === "Accepted" : tab === "rejected" ? j.decision === "Rejected" : true) &&
       (source === "All sources" || j.source === source) &&
       [j.title, j.company, ...j.fit.matched]
         .join(" ")
@@ -453,7 +467,9 @@ export function JobRadar({
       </div>
       <div className="radar-tabs">
         {[
-          ["matches", "Your matches"],
+          ["matches", `New (${relevant.filter((j: Data) => !j.decision || j.decision === "New").length})`],
+          ["accepted", "Accepted"],
+          ["rejected", "Rejected"],
           ["sources", "Connected radar"],
           ["excluded", "Excluded roles"],
         ].map(([id, label]) => (
@@ -477,7 +493,7 @@ export function JobRadar({
           <option value="recent">Newest posting date</option>
         </select>
       </label>
-      {tab === "matches" && (
+      {["matches", "accepted", "rejected"].includes(tab) && (
         <>
           <div className="radar-search">
             <Search size={17} />
@@ -518,6 +534,7 @@ export function JobRadar({
                   onPrepare={onPrepare}
                   onDetails={onDetails}
                   onAnalyze={onAnalyze}
+                  onDecision={onDecision}
                   busy={busy}
                 />
               ))}
@@ -548,8 +565,7 @@ export function JobRadar({
           <section className="panel padded">
             <h2>Public feeds & company career boards</h2>
             <p className="muted">
-              Each source is checked independently. Failures and cached results
-              stay visible.
+              Automatic discovery runs once each day while the local app is running. A configured cloud deployment uses a daily scheduled scan. New roles are saved for your review; nothing is applied to automatically. Each source reports failures and cached results here.
             </p>
             {providers.map((p: Data) => (
               <div className="source-status-row" key={p.name}>
@@ -775,6 +791,42 @@ export function ToolResult({
           Explore spending
           <ArrowUpRight size={14} />
         </button>
+      </div>
+    );
+  if (m.tool === "wellness.groceries" && result) {
+    const items = [...(result.items || []), ...(result.manual || [])].slice(
+      0,
+      12,
+    );
+    return (
+      <div className="chat-result-panel">
+        <small>PANTRY-AWARE SHOPPING LIST</small>
+        {items.length ? (
+          <div className="skill-chips">
+            {items.map((item: Data) => (
+              <span key={`${item.name}-${item.unit}`}>
+                {item.name}
+                {item.quantity
+                  ? ` · ${item.quantity} ${item.unit}`
+                  : " · check stock"}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p>No additional groceries are currently needed.</p>
+        )}
+      </div>
+    );
+  }
+  if (
+    ["wellness.weight", "wellness.pantry", "wellness.purchase"].includes(
+      m.tool,
+    )
+  )
+    return (
+      <div className="action-receipt">
+        <CheckCircle2 size={14} />
+        {m.text}
       </div>
     );
   if (m.tool === "applications.pending" || m.tool === "career.prepare")

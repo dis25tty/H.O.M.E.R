@@ -1,0 +1,6 @@
+private/
+output/
+.env*
+client_secret*.json
+supabase/migrations/*seed_personal*
+.git/

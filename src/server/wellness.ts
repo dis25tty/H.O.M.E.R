@@ -1,6 +1,19 @@
 import { z } from "zod";
 import { Store, localDate } from "./db.js";
 import { recipes, mealSlots } from "../shared/recipes.js";
+import {
+  dailyRhythm,
+  groceryCategory,
+  fatLossProtocol,
+  glowUpHabits,
+  noFridgeRules,
+  planForDate,
+  weeklyGroceries,
+  weeklyPlan,
+  weeklyStarterBasket,
+  yogaSequence,
+  weightLossGuidance,
+} from "../shared/weekly-plan.js";
 export const dateSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -18,10 +31,11 @@ const categories = z.enum([
   "Other",
 ]);
 export const wellnessDefaults = {
-  diet: "unspecified",
+  diet: "vegetarian",
   avoid: "",
-  goalKg: null as number | null,
-  notes: "",
+  goalKg: 60 as number | null,
+  notes:
+    "South Indian living in Bengaluru; prefers familiar Mangalorean food and a practical workday routine. Treat weight change as gradual progress, not a deadline.",
 };
 export const preferenceSchema = z.object({
   diet: z.enum(["unspecified", "vegetarian", "eggs", "all"]),
@@ -139,6 +153,19 @@ export function routineSet(s: Store, input: unknown, id?: string) {
     .parse(input);
   return s.put("routine", v, id);
 }
+export function checkSet(s: Store, input: unknown) {
+  const v = z
+    .object({
+      date: dateSchema,
+      key: z.string().trim().min(1).max(100),
+      done: z.boolean(),
+    })
+    .parse(input);
+  const old = s
+    .all("wellness-check")
+    .find((row) => row.date === v.date && row.key === v.key);
+  return s.put("wellness-check", v, old?.id);
+}
 function base(quantity: number, unit: string) {
   return {
     quantity: quantity * (unit === "kg" || unit === "l" ? 1000 : 1),
@@ -211,8 +238,102 @@ export function groceries(s: Store, date: string) {
         reason: p.quantity === 0 ? "Out of stock" : "Running low",
         kind: "restock",
       });
+  if (!planned.length) {
+    const day = planForDate(date),
+      fruit = new Set(["guava", "apple", "papaya", "orange", "fruit"]),
+      vegetables = new Set([
+        "vegetables",
+        "sambar vegetables",
+        "green beans",
+        "carrot",
+        "cabbage",
+        "cucumber",
+        "beetroot",
+        "tomato",
+        "onion",
+      ]),
+      protein = new Set(["milk", "soy chunks", "curd", "tofu"]);
+    for (const raw of weeklyGroceries[day.day] || []) {
+      const name = normalizeItem(raw),
+        stock = pantry.find((item) => item.name === name);
+      const ingredients = day.meals
+        .flatMap((meal) => meal.ingredients || [])
+        .filter((item) => item.name === name);
+      const unit = ingredients[0]?.unit || "g";
+      const required = ingredients.reduce(
+        (sum, item) => sum + item.quantity,
+        0,
+      );
+      const available =
+        stock?.unit === unit
+          ? stock.quantity
+          : stock?.unit === "kg" && unit === "g"
+            ? stock.quantity * 1000
+            : stock?.unit === "l" && unit === "ml"
+              ? stock.quantity * 1000
+              : 0;
+      const missing = Math.max(0, required - available);
+      if (missing === 0 && !stock?.low) continue;
+      const restockIndex = items.findIndex((item) => item.name === name);
+      if (restockIndex >= 0) items.splice(restockIndex, 1);
+      items.push({
+        name,
+        quantity: missing,
+        unit,
+        category: name === "cooking oil" || name === "coconut" ? groceryCategory(name) : fruit.has(name)
+          ? "Fruit"
+          : vegetables.has(name)
+            ? "Vegetables"
+            : protein.has(name)
+              ? "Protein & dairy"
+              : "Grains & pulses",
+        sources: day.meals
+          .filter((meal) => meal.slot !== "Supplement")
+          .map((meal) => meal.title),
+        reason: `${day.day} weekly plan — check pantry`,
+        kind: "weekly-plan",
+      });
+    }
+  }
   const manual = s.all("grocery").filter((g) => g.date === date && !g.bought);
-  return { date, plannedMeals: planned.length, items, manual };
+  return {
+    date,
+    plannedMeals:
+      planned.length ||
+      planForDate(date).meals.filter((meal) => meal.slot !== "Supplement")
+        .length,
+    items,
+    manual,
+  };
+}
+export function weeklyShopping(s: Store) {
+  const pantry = s.all("pantry");
+  return weeklyStarterBasket.flatMap((item) => {
+    const stock = pantry.find((row) => row.name === item.name),
+      available = stock ? base(stock.quantity, stock.unit) : null,
+      compatible = available?.unit === item.unit,
+      missing = Math.max(
+        0,
+        item.quantity - (compatible ? available!.quantity : 0),
+      );
+    return missing > 0
+      ? [
+          {
+            ...item,
+            quantity: Math.round(missing * 10) / 10,
+            sources: ["Your seven-day plan"],
+            reason: /milk|curd|batter/.test(item.name)
+              ? "Buy fresh near cooking time — weekly total, not a storage recommendation"
+              : stock?.low
+              ? "Running low"
+              : stock
+                ? "Top up for the week"
+                : "Total ingredients for your seven-day plan",
+            kind: "weekly-plan",
+          },
+        ]
+      : [];
+  });
 }
 export function buyGroceries(s: Store, input: unknown) {
   const v = z
@@ -273,8 +394,18 @@ export function wellnessState(s: Store, date: string) {
     pantry: s.all("pantry").sort((a, b) => a.name.localeCompare(b.name)),
     meals: s.all("meal"),
     routine: s.all("routine").sort((a, b) => a.time.localeCompare(b.time)),
+    checks: s.all("wellness-check").filter((row) => row.date === date),
     recipes: recipes.map((r) => ({ ...r, allowed: recipeAllowed(s, r.id) })),
     shopping: groceries(s, date),
+    weeklyShopping: weeklyShopping(s),
+    suggestedDay: planForDate(date),
+    weeklyPlan,
+    dailyRhythm,
+    yogaSequence,
+    weightLossGuidance,
+    fatLossProtocol,
+    noFridgeRules,
+    glowUpHabits,
   };
 }
 export function wellnessChat(
@@ -292,6 +423,37 @@ export function wellnessChat(
   const date = /\btomorrow\b/i.test(t)
     ? next.toISOString().slice(0, 10)
     : today;
+  if (/\b(?:no fridge|without (?:a )?fridge|no refrigerator)\b/i.test(t)) {
+    return {
+      reply:
+        "No-fridge plan: keep dry staples weekly, but buy milk, curd, batter and cut fruit just before use. Keep perishables out for no more than 2 hours (1 hour above 32°C). Cook only what you will eat, and do not keep cooked rice, dal or curry overnight unless you can refrigerate it safely.",
+      tool: "wellness.noFridge",
+      result: { rules: noFridgeRules },
+    };
+  }
+  if (/\b(?:protinex|proteinix|protein powder|oats|oatmeal)\b/i.test(t)) {
+    return {
+      reply:
+        "Your plan is vegetarian with no eggs. Try 40–50 g oats with 250 ml milk or unsweetened soy milk, plus 30 g roasted chana (roughly 18–21 g protein in total; check labels). Lentils, beans and cooked soy chunks cover later meals. Protinex is optional: compare protein and added sugar per serving. Weight change depends on overall intake and your individual needs, not one food.",
+      tool: "wellness.protein",
+      result: { plan: planForDate(date).meals },
+    };
+  }
+  if (
+    /\b(?:will.*lose|lose.*weight|good amount|back on track|life back|end to end)\b/i.test(
+      t,
+    )
+  ) {
+    const latest = s
+      .all("weight")
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .at(-1);
+    return {
+      reply: `${latest ? `You are starting from ${latest.kg} kg. ` : ""}This vegetarian plan is a starting point, not a weight-loss guarantee. Protein-rich meals, suitable portions, movement and sleep can support gradual progress. Your calorie and protein needs depend on age, height, activity and health. Review several weeks of weight trends and adjust with a clinician or dietitian if needed; a plateau is not a moral failure.`,
+      tool: "wellness.plan",
+      result: { protocol: fatLossProtocol, plan: planForDate(date) },
+    };
+  }
   const empty =
     t.match(
       /^(?:okay[, ]+)?(?:the |my |our )?([a-z][a-z -]{0,60}) (?:is|are) (empty|finished|running low|low|out of stock)$/i,
@@ -317,7 +479,7 @@ export function wellnessChat(
       low,
     });
     return {
-      reply: `Marked ${name} as ${low ? "running low" : "out of stock"}. It is on your restock list in Weight journey → Groceries.`,
+      reply: `Marked ${name} as ${low ? "running low" : "out of stock"}. It is on your restock list in Wellness & meals → Groceries.`,
       tool: "wellness.pantry",
       result: { name: row.name, quantity: row.quantity, unit: row.unit },
     };
@@ -338,7 +500,7 @@ export function wellnessChat(
       )
       .join(", ");
     return {
-      reply: `${date}: ${summary || "Nothing is currently on this list."}${list.plannedMeals ? " This is based on your saved meals and pantry; check stock before buying." : " No meals are planned for this day yet. Add meals in Weight journey → Meals to calculate ingredients."}`,
+      reply: `${date}: ${summary || "Nothing is currently on this list."}${list.plannedMeals ? " This is based on your saved meals and pantry; check stock before buying." : " No meals are planned for this day yet. Add meals in Wellness & meals → Meals to calculate ingredients."}`,
       tool: "wellness.groceries",
       result: list,
     };
@@ -349,7 +511,7 @@ export function wellnessChat(
   if (weight) {
     const row = weightSet(s, { date: today, kg: Number(weight[1]) });
     return {
-      reply: `Saved ${row.kg} kg for ${today}. You can edit or remove it in Weight journey → Progress.`,
+      reply: `Saved ${row.kg} kg for ${today}. You can edit or remove it in Wellness & meals → Progress.`,
       tool: "wellness.weight",
       result: { date: row.date, kg: row.kg },
     };
@@ -375,23 +537,52 @@ export function wellnessChat(
     };
   }
   if (
-    /(?:what|show).*(?:meal plan|routine|timetable)|what.*(?:eat|cook).*(?:today|tomorrow)/i.test(
+    /(?:what|show).*(?:meal plan|routine|timetable)|(?:what|how).*(?:eat|cook|prepare).*(?:today|tomorrow)/i.test(
       t,
     )
   ) {
-    const meals = s
+    const dayPlan = planForDate(date);
+    let meals = s
       .all("meal")
       .filter((m) => m.date === date)
       .map(
         (m) => `${m.slot}: ${recipes.find((r) => r.id === m.recipeId)?.name}`,
       );
-    const routine = s
+    if (!meals.length)
+      meals = dayPlan.meals
+        .filter((meal) => meal.slot !== "Supplement")
+        .map((meal) => `${meal.slot}: ${meal.title} — ${meal.detail}`);
+    const cooking = /\b(?:cook|prepare)\b/i.test(t);
+    const needed = cooking
+      ? groceries(s, date)
+          .items.map(
+            (item) =>
+              `${item.name}${item.quantity ? ` (${item.quantity} ${item.unit})` : " (check stock)"}`,
+          )
+          .join(", ")
+      : "";
+    const customRoutine = s
       .all("routine")
       .filter((r) => r.date === date)
       .sort((a, b) => a.time.localeCompare(b.time))
       .map((r) => `${r.time} ${r.title}${r.done ? " (done)" : ""}`);
+    const routine = [
+      ...dailyRhythm
+        .filter((item) =>
+          [
+            "wake",
+            "morning-movement",
+            "lunch",
+            "prayer-reset",
+            "journal",
+            "sleep",
+          ].includes(item.key),
+        )
+        .map((item) => `${item.time} ${item.title}`),
+      ...customRoutine,
+    ].sort();
     return {
-      reply: `Your plan for ${date}: ${[...meals, ...routine].join("; ") || "No meals or activities saved yet. Plan them in Weight journey."}`,
+      reply: `Your plan for ${date}: ${meals.join("; ")}.${cooking ? ` Check these ingredients before cooking: ${needed || "your pantry appears to cover the saved recipes"}. Open Wellness & meals → Recipes for step-by-step methods.` : ""} Daily rhythm: ${routine.join("; ")}. You can change any part in Wellness & meals.`,
       tool: "wellness.plan",
       result: { date, meals, routine },
     };

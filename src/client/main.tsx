@@ -1,7 +1,8 @@
 import { GmailSetup } from "./gmail-setup";
 import { AmbientHome } from "./ambient";
 import { LifeReminders } from "./life-dashboard";
-import { SpiritualReminders } from "./spiritual";
+import { SpiritualCorner, SpiritualReminders } from "./spiritual";
+import { GitaJourney } from "./gita-journey";
 import "./ambient.css";
 import React, { useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -47,10 +48,16 @@ import "./style.css";
 import "./homer.css";
 import "./workspace.css";
 import "./designs.css";
-import { DesignPicker, readDesigns, type Design } from "./designs";
 import { Wellness } from "./wellness";
+import { GovtStudy } from "./govt-study";
 import "./nebula-theme.css";
-import { saveVoiceEnabled, speakReply, voiceEnabled } from "./voice";
+import { SpaceFinder, StudioOverview, SectionIndex, RecordSearch } from "./studio";
+import "./studio.css";
+import { OrbitDeck, OrbitCredits } from "./orbit";
+import "./orbit.css";
+import { PageAtmosphere, pageAtmosphereStyle } from "./page-atmosphere";
+import "./card-surfaces.css";
+import { saveVoiceLanguage, voiceLanguage, saveVoiceEnabled, speakReply, voiceEnabled } from "./voice";
 import { useConversationVoice } from "./use-conversation-voice";
 import { AuthGate } from "./auth";
 import { cloudEnabled, supabase } from "./supabase";
@@ -62,17 +69,23 @@ import {
   Proposal,
 } from "./intelligence";
 type Data = Record<string, any>;
+function pageFromHash() {
+  try { return decodeURIComponent(location.hash.slice(1)) || "Today"; }
+  catch { return "Today"; }
+}
 const navigation = [
   ["Today", Sun],
   ["Chat", MessageCircle],
   ["Wellness", Leaf],
   ["Jobs", Briefcase],
+  ["Govt Exams", FileCheck],
   ["Applications", Files],
   ["Money", Wallet],
   ["Learning", BookOpen],
   ["Journal", NotebookPen],
   ["Memory", Brain],
   ["Settings", Settings],
+  ["Spirituality", Sparkles],
 ] as const;
 const currencies = [
   "INR",
@@ -354,219 +367,10 @@ function Toggle({
     </label>
   );
 }
-function LifeCommandCenter({
-  data: d,
-  onNavigate,
-  onCheckIn,
-  onLifeAction,
-}: {
-  data: Data;
-  onNavigate: (page: string) => void;
-  onCheckIn: (payload: Data) => void;
-  onLifeAction: (payload: Data) => void;
-}) {
-  const life = d.life || {};
-  const health = life.health || {};
-  const morningDone = (life.checkIns || []).some(
-    (row: Data) => row.type === "morning",
-  );
-  const eveningDone = (life.checkIns || []).some(
-    (row: Data) => row.type === "evening",
-  );
-  const careerCount =
-    d.packet.filter((x: Data) =>
-      ["Draft ready", "Awaiting approval", "Needs input"].includes(x.state),
-    ).length + d.study.filter((x: Data) => x.date === d.date && x.state === "planned").length;
-  const moneyCount = d.transaction.filter((t: Data) => !t.reviewed).length;
-  const events = life.events || [];
-  const unreadLife = (life.unread || []).filter((n: Data) => n.lifeEventId);
-  useEffect(() => {
-    if (typeof Notification === "undefined" || Notification.permission !== "granted")
-      return;
-    for (const n of unreadLife) {
-      const key = `homer-life-browser-${n.id}`;
-      if (localStorage.getItem(key)) continue;
-      localStorage.setItem(key, "sent");
-      const notification = new Notification("HOMER", {
-        body: n.text,
-        tag: n.lifeEventId || n.id,
-      });
-      notification.onclick = () => {
-        window.focus();
-        onNavigate(n.route || "Today");
-      };
-    }
-  }, [unreadLife.map((n: Data) => n.id).join("|")]);
-  const submit = (type: "morning" | "evening") => (values: Data) => {
-    const bool = (name: string) => values[name] === "on";
-    onCheckIn({
-      date: d.date,
-      type,
-      daySummary: String(values.daySummary || ""),
-      slept: String(values.slept || ""),
-      symptoms: String(values.symptoms || ""),
-      medication: values.medication === undefined ? undefined : bool("medication"),
-      morningSneezingSeverity: values.morningSneezingSeverity
-        ? Number(values.morningSneezingSeverity)
-        : undefined,
-      energy: values.energy ? Number(values.energy) : undefined,
-      stress: values.stress ? Number(values.stress) : undefined,
-      hunger: values.hunger ? Number(values.hunger) : undefined,
-      mealsFollowed:
-        values.mealsFollowed === undefined ? undefined : bool("mealsFollowed"),
-      exercised: values.exercised === undefined ? undefined : bool("exercised"),
-      waterGoal: values.waterGoal === undefined ? undefined : bool("waterGoal"),
-      weightKg: values.weightKg ? Number(values.weightKg) : undefined,
-      reflection: String(values.reflection || ""),
-    });
-  };
-  return (
-    <section className="life-command-center" aria-label="Life command center">
-      <div className="life-command-grid">
-        <article className="life-command-card primary">
-          <small>NOW</small>
-          <h2>{life.now?.title || "Open your day"}</h2>
-          <p>{life.now?.detail || "HOMER will surface the most relevant next step here."}</p>
-          {life.now?.status && <Badge>{life.now.status}</Badge>}
-          {life.now?.route && (
-            <Button kind="secondary" onClick={() => onNavigate(life.now.route)}>
-              Open
-              <ArrowRight size={15} />
-            </Button>
-          )}
-        </article>
-        <article className="life-command-card">
-          <small>NEXT</small>
-          <h3>
-            {life.next?.time || "--:--"} · {life.next?.title || "No routine yet"}
-          </h3>
-          <p>{life.next?.detail || "Routine actions are stored in the Life Engine."}</p>
-        </article>
-        <article className="life-command-card">
-          <small>HEALTH</small>
-          <h3>{health.medicationLogged ? "Medication logged" : "Medication not logged"}</h3>
-          <p>
-            Breakfast: {health.breakfast?.title || "not planned"}. Exercise:{" "}
-            {health.exercise || "not planned"}
-          </p>
-          <p>
-            Symptoms {health.symptomsLogged ? "logged" : "not logged"} · Weight{" "}
-            {health.weightKg ? `${health.weightKg} kg` : "not logged"}
-          </p>
-          <p>{life.insights?.sneezeSummary}</p>
-        </article>
-        <button className="life-command-card button-card" onClick={() => onNavigate("Applications")}>
-          <small>CAREER</small>
-          <h3>{careerCount ? `${careerCount} items need attention` : "No urgent career items"}</h3>
-          <p>Applications and learning only when they matter today.</p>
-        </button>
-        <button className="life-command-card button-card" onClick={() => onNavigate("Money")}>
-          <small>MONEY</small>
-          <h3>{moneyCount ? `${moneyCount} transactions to review` : "No money alerts"}</h3>
-          <p>Important review items only.</p>
-        </button>
-        <article className="life-command-card">
-          <small>EVENING</small>
-          <h3>{eveningDone ? "Evening check-in saved" : "Reflection waiting"}</h3>
-          <p>Welcome back, energy, stress, hunger, symptoms and tomorrow prep.</p>
-        </article>
-      </div>
-      {unreadLife.length > 0 && (
-        <section className="panel padded life-actions-panel">
-          <h2>Notification actions</h2>
-          {unreadLife.map((n: Data) => (
-            <div className="life-notification-row" key={n.id}>
-              <div>
-                <strong>{n.text}</strong>
-                <small>{n.date}</small>
-              </div>
-              <div className="life-action-buttons">
-                {(n.actions || []).map((action: Data) => (
-                  <button
-                    type="button"
-                    key={action.label}
-                    onClick={() =>
-                      onLifeAction({
-                        eventId: n.lifeEventId,
-                        action: action.action,
-                        minutes: action.minutes || 10,
-                      })
-                    }
-                  >
-                    {action.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
-      <div className="life-checkin-grid">
-        <section className="panel padded">
-          <h2>Morning wellness flow</h2>
-          <p className="fine">
-            Tracks sleep, sneezing/asthma symptoms and routine status. HOMER records medication status only; it does not change dosage.
-          </p>
-          <Form label={morningDone ? "Update morning check-in" : "Save morning check-in"} onSubmit={submit("morning")}>
-            <Text name="slept" label="How did you sleep?" />
-            <Text name="symptoms" label="Morning sneezing/asthma symptoms" area />
-            <Toggle name="medication" label="Regular medication taken/reminded" checked={health.medicationLogged} />
-            <Toggle name="exercised" label="Exercise/yoga done or started" checked={health.exercised} />
-            <Toggle name="mealsFollowed" label="Breakfast followed" checked={health.mealsFollowed} />
-          </Form>
-        </section>
-        <section className="panel padded">
-          <h2>Evening check-in</h2>
-          <p className="fine">Welcome back. One entry updates Wellness, Journal, Memory and Today.</p>
-          <Form label={eveningDone ? "Update evening check-in" : "Save evening check-in"} onSubmit={submit("evening")}>
-            <div className="form-grid">
-              <Text name="energy" label="Energy 1-5" type="number" />
-              <Text name="stress" label="Stress 1-5" type="number" />
-              <Text name="hunger" label="Hunger 1-5" type="number" />
-              <Text name="weightKg" label="Weight kg, if scheduled" type="number" />
-            </div>
-            <Text name="daySummary" label="How was your day?" />
-            <Text name="morningSneezingSeverity" label="Morning sneezing 0-5" type="number" />
-            <Text name="symptoms" label="Asthma/sneezing symptoms" area />
-            <Toggle name="medication" label="Medication completed" checked={health.medicationLogged} />
-            <Toggle name="mealsFollowed" label="Followed planned meals" checked={health.mealsFollowed} />
-            <Toggle name="exercised" label="Exercised today" checked={health.exercised} />
-            <Toggle name="waterGoal" label="Water goal met" checked={health.waterGoal} />
-            <Text name="reflection" label="Journal/reflection" area />
-          </Form>
-        </section>
-      </div>
-      <section className="panel padded life-history-panel">
-        <h2>Life Engine history</h2>
-        <div className="life-history-list">
-          {events.slice(0, 9).map((event: Data) => (
-            <div className="life-history-row" key={event.id}>
-              <time>{event.scheduledTime}</time>
-              <span>{event.title}</span>
-              <Badge>{event.status}</Badge>
-            </div>
-          ))}
-        </div>
-        <p className="fine">
-          Browser notifications can only appear while HOMER is open and the browser allows them. In-app notifications remain the reliable source of truth.
-        </p>
-      </section>
-    </section>
-  );
-}
 function App() {
-  const [designs, setDesigns] = useState(readDesigns);
-  const chooseDesign = (design: Design) => {
-    const next = { ...designs, [page]: design };
-    setDesigns(next);
-    try {
-      localStorage.setItem("homer-page-designs", JSON.stringify(next));
-    } catch {
-      /* Keep session selection if storage is unavailable. */
-    }
-  };
+  const [recordSearch, setRecordSearch] = useState("");
   const [data, setData] = useState<Data | null>(null),
-    [page, setPage] = useState(location.hash.slice(1) || "Today"),
+    [page, setPage] = useState(pageFromHash),
     [modal, setModal] = useState<{ title: string; body: ReactNode } | null>(
       null,
     ),
@@ -598,7 +402,7 @@ function App() {
         polling = false;
       }
     }, 15000);
-    const change = () => setPage(location.hash.slice(1) || "Today");
+    const change = () => { setPage(pageFromHash()); setRecordSearch(""); };
     window.addEventListener("hashchange", change);
     return () => {
       clearInterval(timer);
@@ -606,6 +410,8 @@ function App() {
     };
   }, []);
   const go = (p: string) => {
+    setRecordSearch("");
+    window.scrollTo({ top: 0, behavior: "instant" });
     location.hash = p;
     setPage(p);
     setMobile(false);
@@ -642,13 +448,10 @@ function App() {
     );
   const d = data,
     p = d.profile;
-  const jobs = d.job.filter((j: Data) => j.fit.roleRelevant),
-    packets = d.packet;
+  const packets = d.packet;
   const attention = packets.filter((x: Data) =>
     ["Draft ready", "Awaiting approval", "Needs input"].includes(x.state),
   );
-  const today = d.study.filter((t: Data) => t.date === d.date);
-  const pending = d.transaction.filter((t: Data) => !t.reviewed);
   const failed = d.tasks.filter((t: Data) => t.state === "failed");
   const confirmDelete = (title: string, path: string) =>
     setModal({
@@ -1085,13 +888,15 @@ function App() {
         </Form>
       ),
     });
-  const moneyTotals = Object.entries(d.spending.totals).map(
-    ([c, v]) =>
-      `${c} ${Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`,
-  );
+  const matchesRecord = (values: unknown[]) => values.join(" ").toLowerCase().includes(recordSearch.trim().toLowerCase());
+  const visibleJournal = d.journal.filter((j: Data) => matchesRecord([j.text, j.date, j.mood]));
+  const visibleMemory = d.memory.filter((m: Data) => matchesRecord([m.text, m.scope, m.type, m.source]));
+  const visiblePackets = packets.filter((a: Data) => matchesRecord([a.jobSnapshot.company, a.jobSnapshot.title, a.state]));
   return (
     <div
-      className={`app-shell${page !== "Today" ? ` nebula-shell workspace-theme design-${designs[page] || "midnight"}${page === "Wellness" ? " wellness-nova-live" : ""}` : " home-violet"}`}
+      className={`app-shell surface-cards${page !== "Spirituality" ? " page-atmosphere-shell" : ""}${page !== "Today" ? " studio-shell orbit-shell workspace-theme" : " home-violet"}`}
+      data-page={page}
+      style={pageAtmosphereStyle(page)}
     >
       <LifeReminders timezone={d.profile.timezone || "Asia/Kolkata"} />
       <SpiritualReminders timezone={d.profile.timezone || "Asia/Kolkata"} />
@@ -1111,7 +916,7 @@ function App() {
         </a>
         <div className="workspace-label">YOUR SPACE</div>
         <nav aria-label="Main navigation">
-          {navigation.map(([name, Icon]) => (
+          {(page === "Today" ? [...navigation.slice(0, 3), navigation[11], ...navigation.slice(3, 11)] : [navigation[0], navigation[1], navigation[2], navigation[11], navigation[8], navigation[6], navigation[3], navigation[4], navigation[5], navigation[7], navigation[9], navigation[10]]).map(([name, Icon]) => (
             <button
               key={name}
               className={page === name ? "nav-item active" : "nav-item"}
@@ -1123,7 +928,7 @@ function App() {
                 {name === "Memory"
                   ? "Memory & profile"
                   : name === "Wellness"
-                    ? "Wellness & meals"
+                    ? "Wellness"
                     : name}
               </span>
               {name === "Applications" && attention.length > 0 && (
@@ -1171,6 +976,7 @@ function App() {
             <strong>{page}</strong>
           </div>
           <div className="top-actions">
+            {page !== "Today" && <SpaceFinder onNavigate={go} />}
             <span className="date-label">
               {new Date(d.date + "T12:00:00").toLocaleDateString("en-IN", {
                 weekday: "short",
@@ -1189,14 +995,9 @@ function App() {
             <span className="avatar small">D</span>
           </div>
         </header>
-        <main className={page === "Today" ? "home-page" : ""}>
-          {page !== "Today" && page !== "Wellness" && (
-            <DesignPicker
-              page={page}
-              value={designs[page] || "midnight"}
-              onChange={chooseDesign}
-            />
-          )}
+        <main className={page === "Today" ? "home-page themed-page" : page === "Spirituality" ? "spirituality-page" : "themed-page"}>
+          <PageAtmosphere page={page} />
+          {page === "Spirituality" && <div className="spiritual-page-backdrop" aria-hidden="true"><div /></div>}
           <div className="page-heading">
             <div>
               <div className="eyebrow">
@@ -1205,7 +1006,9 @@ function App() {
                   : (
                       {
                         Wellness: "EVERYDAY / YOUR WELLBEING",
+                        Spirituality: "EVERYDAY / SPIRITUALITY",
                         Jobs: "CAREER / DISCOVER",
+                        "Govt Exams": "GOVERNMENT JOBS / PREP",
                         Applications: "CAREER / APPLY",
                         Money: "EVERYDAY / FINANCES",
                         Learning: "GROWTH / PRACTICE",
@@ -1222,6 +1025,8 @@ function App() {
                     ? "Your wellness journey"
                     : page === "Jobs"
                       ? "Opportunity radar"
+                      : page === "Govt Exams"
+                        ? "Your government exam learning journey"
                       : page === "Memory"
                         ? "What HOMER knows about you"
                         : page}
@@ -1234,8 +1039,11 @@ function App() {
                         "Your next steps, all in one place. Make room for what matters.",
                       Chat: "A place to think out loud — and get things moving.",
                       Wellness:
-                        "Familiar food. Small daily steps. A routine that feels like you.",
+                        "Your 75 Hard roadmap, movement, progress and daily routine.",
+                      Spirituality: "Your Bhagavad Gita journey, prayer and quiet reflection.",
                       Jobs: "Good opportunities start with a clear fit.",
+                      "Govt Exams":
+                        "Daily lessons, official syllabuses, weekend tests and revision for government exams.",
                       Applications:
                         "Thoughtful applications. Your words. Your approval.",
                       Money: "A clearer picture of your tracked spending.",
@@ -1288,6 +1096,8 @@ function App() {
               </Button>
             ) : null}
           </div>
+          {page !== "Today" && <OrbitDeck page={page} onNavigate={go} onJournal={journalForm} />}
+          {page !== "Today" && <><StudioOverview page={page} data={d} onNavigate={go} /><SectionIndex key={page} page={page} /></>}
           {notice && (
             <div className="notice" role="status">
               <CheckCircle2 size={17} />
@@ -1317,253 +1127,6 @@ function App() {
                   void save("/chat", { text }, "POST", "");
                 }}
               />
-              <LifeCommandCenter
-                data={d}
-                onNavigate={go}
-                onCheckIn={(payload) =>
-                  void save(
-                    "/life/checkins",
-                    payload,
-                    "POST",
-                    "Check-in saved across Today and Wellness",
-                  )
-                }
-                onLifeAction={(payload) =>
-                  void save(
-                    "/life/actions",
-                    payload,
-                    "POST",
-                    "Life action saved",
-                  )
-                }
-              />
-              <details className="daily-detail">
-                <summary>
-                  Open today’s details · jobs, learning & spending
-                </summary>
-                <section className="stats-grid">
-                  {[
-                    {
-                      label: "Jobs to explore",
-                      value: jobs.length,
-                      detail: `${jobs.filter((j: Data) => j.fit.eligible).length} confirmed eligible`,
-                      icon: Briefcase,
-                      route: "Jobs",
-                      color: "green",
-                    },
-                    {
-                      label: "Ready for your review",
-                      value: attention.length,
-                      detail: "Application packets",
-                      icon: Files,
-                      route: "Applications",
-                      color: "orange",
-                    },
-                    {
-                      label: "Learning today",
-                      value:
-                        today.reduce(
-                          (n: number, t: Data) =>
-                            n + (t.state === "planned" ? t.minutes : 0),
-                          0,
-                        ) + " min",
-                      detail: today.some((t: Data) => t.state === "completed")
-                        ? "A session completed"
-                        : "At your own pace",
-                      icon: BookOpen,
-                      route: "Learning",
-                      color: "purple",
-                    },
-                    {
-                      label: "Tracked this month",
-                      value: moneyTotals.join(" · ") || "—",
-                      detail: pending.length + " transactions to review",
-                      icon: Wallet,
-                      route: "Money",
-                      color: "blue",
-                    },
-                  ].map((c) => (
-                    <button
-                      className="stat-card"
-                      key={c.label}
-                      onClick={() => go(c.route)}
-                    >
-                      <div className="stat-top">
-                        <span className={"stat-icon " + c.color}>
-                          <c.icon size={19} />
-                        </span>
-                        <ArrowUpRight size={16} />
-                      </div>
-                      <span className="stat-label">{c.label}</span>
-                      <strong>{c.value}</strong>
-                      <small>{c.detail}</small>
-                    </button>
-                  ))}
-                </section>
-                <div className="dashboard-columns">
-                  <section className="panel">
-                    <div className="panel-heading">
-                      <h2>
-                        Your next steps{" "}
-                        <span className="count">
-                          {attention.length +
-                            pending.length +
-                            (!d.resume.length ? 1 : 0)}
-                        </span>
-                      </h2>
-                      <span className="subtle">One thing at a time</span>
-                    </div>
-                    {!d.resume.length && (
-                      <button
-                        className="action-row"
-                        onClick={() => go("Memory")}
-                      >
-                        <span className="row-icon warm">
-                          <Upload size={20} />
-                        </span>
-                        <span>
-                          <strong>Add your master resume</strong>
-                          <small>
-                            Build a truthful foundation for every application.
-                          </small>
-                        </span>
-                        <ChevronRight size={18} />
-                      </button>
-                    )}
-                    {attention.slice(0, 3).map((a: Data) => (
-                      <button
-                        key={a.id}
-                        className="action-row"
-                        onClick={() => packetView(a)}
-                      >
-                        <span className="row-icon green">
-                          <Files size={20} />
-                        </span>
-                        <span>
-                          <strong>Review {a.jobSnapshot.company}</strong>
-                          <small>
-                            {a.jobSnapshot.title} · {a.state}
-                          </small>
-                        </span>
-                        <ChevronRight size={18} />
-                      </button>
-                    ))}
-                    {pending.length > 0 && (
-                      <button
-                        className="action-row"
-                        onClick={() => go("Money")}
-                      >
-                        <span className="row-icon blue">
-                          <Wallet size={20} />
-                        </span>
-                        <span>
-                          <strong>Review {pending.length} transactions</strong>
-                          <small>
-                            Confirm categories and check possible duplicates.
-                          </small>
-                        </span>
-                        <ChevronRight size={18} />
-                      </button>
-                    )}
-                    {failed.length > 0 && (
-                      <button
-                        className="action-row"
-                        onClick={() => go("Settings")}
-                      >
-                        <span className="row-icon warm">
-                          <AlertCircle size={20} />
-                        </span>
-                        <span>
-                          <strong>
-                            {failed.length} background tasks need attention
-                          </strong>
-                          <small>
-                            Inspect the failure and retry when ready.
-                          </small>
-                        </span>
-                        <ChevronRight size={18} />
-                      </button>
-                    )}
-                    {d.resume.length > 0 &&
-                      !attention.length &&
-                      !pending.length &&
-                      !failed.length && (
-                        <Empty title="A little breathing room">
-                          No pending reviews. Explore jobs or take time for a
-                          learning session.
-                        </Empty>
-                      )}
-                    <div className="panel-footer">
-                      <ShieldCheck size={15} />
-                      External applications always need your review.
-                    </div>
-                  </section>
-                  <section className="panel study-panel">
-                    <div className="panel-heading">
-                      <h2>A little progress</h2>
-                      <BookOpen size={19} />
-                    </div>
-                    {today.length ? (
-                      today.map((t: Data) => (
-                        <div className="today-study" key={t.id}>
-                          <Badge tone="purple">
-                            {t.state === "completed"
-                              ? "COMPLETED"
-                              : "TODAY’S FOCUS"}
-                          </Badge>
-                          <h3>{t.topic}</h3>
-                          <p>{t.objective}</p>
-                          <div className="study-meta">
-                            <Clock size={15} />
-                            {t.minutes} min <span>•</span> {t.assessment}
-                          </div>
-                          <Button kind="secondary" onClick={() => studyView(t)}>
-                            {t.state === "completed"
-                              ? "View session"
-                              : "Open your session"}
-                            <ArrowRight size={16} />
-                          </Button>
-                        </div>
-                      ))
-                    ) : (
-                      <Empty
-                        title="Start where you are"
-                        action={
-                          <Button
-                            kind="secondary"
-                            onClick={() => go("Learning")}
-                          >
-                            Set up learning
-                            <ArrowRight size={16} />
-                          </Button>
-                        }
-                      >
-                        A short diagnostic helps choose your first focus.
-                      </Empty>
-                    )}
-                  </section>
-                </div>
-                <section className="companion-strip">
-                  <span className="companion-star">✳</span>
-                  <div>
-                    <h3>There’s space for the rest of your day, too.</h3>
-                    <p>
-                      Talk it through, capture a thought, or just say hello.
-                    </p>
-                  </div>
-                  <Button kind="text" onClick={() => go("Chat")}>
-                    Let’s talk
-                    <ArrowUpRight size={17} />
-                  </Button>
-                </section>
-                <p className="runtime-note">
-                  <span className="status-dot" />
-                  {p.paused
-                    ? "Background work paused."
-                    : "Background work runs while this app and your computer stay on."}{" "}
-                  Times use {p.timezone}.
-                </p>
-              </details>
             </>
           )}
           {page === "Memory" && (
@@ -1680,13 +1243,15 @@ function App() {
                     Export your data
                   </a>
                 </div>
+                <RecordSearch label="Search your memories" value={recordSearch} onChange={setRecordSearch} count={visibleMemory.length} />
+                {recordSearch && !visibleMemory.length && <p className="studio-no-results">No matching memories. Try another word or clear the search.</p>}
                 {!d.memory.length ? (
                   <Empty title="Your memory starts with you">
                     Add facts, preferences, or routines you want HOMER to
                     remember.
                   </Empty>
                 ) : (
-                  d.memory.map((m: Data) => (
+                  visibleMemory.map((m: Data) => (
                     <div className="memory-row" key={m.id}>
                       <div>
                         <div className="badges">
@@ -1788,6 +1353,8 @@ function App() {
                   uses manual handoff.
                 </span>
               </div>
+              <RecordSearch label="Search company, role or status" value={recordSearch} onChange={setRecordSearch} count={visiblePackets.length} />
+              {recordSearch && !visiblePackets.length && <p className="studio-no-results">No matching applications. Try another search.</p>}
               {packets.length ? (
                 <div className="panel">
                   <div className="table-wrap">
@@ -1802,7 +1369,7 @@ function App() {
                         </tr>
                       </thead>
                       <tbody>
-                        {packets.map((a: Data) => (
+                        {visiblePackets.map((a: Data) => (
                           <tr key={a.id}>
                             <td>
                               <strong>{a.jobSnapshot.company}</strong>
@@ -2228,7 +1795,30 @@ function App() {
               </section>
             </>
           )}
+          {page === "Govt Exams" && <GovtStudy />}
           {page === "Wellness" && <Wellness today={d.date} onNavigate={go} />}
+          {page === "Spirituality" && (
+            <section className="life-dashboard spirituality-sanctuary" aria-label="Spirituality">
+              <figure className="krishna-devotional">
+                <img
+                  src="/generated/lord-krishna-devotional.png"
+                  alt="Devotional portrait of Lord Krishna wearing a peacock-feather crown and yellow silk garments"
+                  width="1536"
+                  height="1024"
+                />
+                <figcaption>
+                  <small>THE BHAGAVAD GITA</small>
+                  <h2>A quiet moment<br />with Krishna.</h2>
+                  <p>In the Bhagavad Gita, Lord Krishna guides Arjuna through questions of duty, devotion and the self. Take a breath, read slowly, and carry one thought into your day.</p>
+                  <button type="button" className="krishna-reading-link" onClick={() => document.getElementById("gita-reading")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Begin your reading <ArrowRight size={16} /></button>
+                </figcaption>
+              </figure>
+              <div id="gita-reading">
+                <GitaJourney date={d.date} active />
+              </div>
+              <SpiritualCorner date={d.date} />
+            </section>
+          )}
           {page === "Chat" && (
             <ChatView
               messages={d.chat}
@@ -2293,9 +1883,11 @@ function App() {
                   <ArrowRight size={16} />
                 </Button>
               </div>
+              <RecordSearch label="Search your reflections" value={recordSearch} onChange={setRecordSearch} count={visibleJournal.length} />
+              {recordSearch && !visibleJournal.length && <p className="studio-no-results">No matching reflections. Try another word or date.</p>}
               {d.journal.length ? (
                 <div className="journal-grid">
-                  {d.journal.map((j: Data) => (
+                  {visibleJournal.map((j: Data) => (
                     <article key={j.id} className="panel padded">
                       <div className="panel-heading">
                         <strong>{j.date}</strong>
@@ -2330,7 +1922,7 @@ function App() {
                       </Button>
                     }
                   >
-                    Capture work, meals, mood, learning, or whatever is on your
+                    Capture work, mood, learning, or whatever is on your
                     mind.
                   </Empty>
                 </section>
@@ -2346,6 +1938,7 @@ function App() {
               setModal={setModal}
             />
           )}
+          {page !== "Today" && <OrbitCredits />}
         </main>
         <footer>
           HOMER <span>Your world. In focus.</span>
@@ -3335,7 +2928,7 @@ function ChatView({
     void speakReply(latest.text).then((ok) => {
       if (!ok)
         setVoiceStatus(
-          "No local English voice is available. Install or enable a macOS voice, then try again.",
+          "No voice is available for this reply’s language. Install or enable a macOS voice, then try again.",
         );
     });
   }, [voice, engaged, busy, latest?.id]);
@@ -3363,7 +2956,7 @@ function ChatView({
                 (ok) => {
                   if (!ok)
                     setVoiceStatus(
-                      "No local English voice is available. Install or enable a macOS voice, then try again.",
+                      "No voice is available for this reply’s language. Install or enable a macOS voice, then try again.",
                     );
                 },
               );
@@ -3374,8 +2967,15 @@ function ChatView({
           }}
         >
           {voice ? <Volume2 size={15} /> : <VolumeX size={15} />}
-          Female voice {voice ? "on" : "off"}
+          Voice {voice ? "on" : "off"}
         </Button>
+        <label>
+          Conversation language
+          <select defaultValue={voiceLanguage()} onChange={(e) => saveVoiceLanguage(e.target.value)}>
+            <option value="en-IN">English</option>
+            <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+          </select>
+        </label>
         <Button kind="text" onClick={onClear}>
           Clear history
         </Button>
@@ -3560,6 +3160,7 @@ function SettingsView({
               value={p.communication}
               area
             />
+            <details className="studio-settings-group"><summary>Learning schedule <span>Daily practice time</span></summary>
             <h3>Daily learning minutes</h3>
             <div className="form-grid">
               {[
@@ -3580,6 +3181,8 @@ function SettingsView({
                 />
               ))}
             </div>
+            </details>
+            <details className="studio-settings-group"><summary>Reminders & quiet hours <span>Your time, your pace</span></summary>
             <div className="form-grid">
               <Text
                 name="quietStart"
@@ -3606,6 +3209,8 @@ function SettingsView({
                 value={p.reminderLimit}
               />
             </div>
+            </details>
+            <details className="studio-settings-group"><summary>Conversation & background work <span>Memory and local AI</span></summary>
             <Toggle
               name="rememberChat"
               label="Save chat as temporary memory for seven days"
@@ -3623,6 +3228,7 @@ function SettingsView({
               label="Pause all background work"
               checked={p.paused}
             />
+            </details>
           </Form>
         </section>
         <div>
@@ -3630,7 +3236,7 @@ function SettingsView({
             <div className="panel-heading">
               <h2>Gmail</h2>
               <Badge tone={d.gmailStatus.connected ? "mint" : "warm"}>
-                {d.gmailStatus.connected ? "Connected" : "Setup required"}
+                {d.gmailStatus.connected ? "Connected" : d.gmailClientConfigured ? "Awaiting Google sign-in" : "Setup required"}
               </Badge>
             </div>
             <p className="muted">
@@ -3778,7 +3384,7 @@ function SettingsView({
               <Badge tone="warm">Contextual mode</Badge>
               <p>
                 The phone version uses your live H.O.M.E.R records and does not
-                need Ollama. Groceries, meals, weight, jobs and journal prompts
+                need Ollama. Weight, jobs and journal prompts
                 work now.
               </p>
               <p className="fine">

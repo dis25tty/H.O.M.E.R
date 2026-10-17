@@ -99,9 +99,10 @@ export function GmailSetup({
         </>
       ) : (
         <p>
-          Your client configuration is ready. Choose senders and the import date
-          range below, save them, then click <strong>Connect Gmail</strong>.
-          Sign in and grant read-only access on Google’s screen.
+          Your JSON is saved. To finish connecting your mailbox, click{" "}
+          <strong>Connect Gmail</strong> below, sign in and grant read-only access
+          on Google’s screen. Uploading the JSON alone does not connect Gmail.
+          Choose senders and save your import date range before syncing.
         </p>
       )}
       <p>

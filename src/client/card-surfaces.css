@@ -1,0 +1,85 @@
+/* Shared card craft, with each page retaining its own material and palette. */
+.app-shell.surface-cards[data-page="Spirituality"] {
+  --page-panel: #0c2b30;
+  --page-raised: #204347;
+  --page-border: #7b8564;
+  --page-accent: #dfc68e;
+  --page-base: #07191e;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards main :is(
+  .panel, .journey-card, .candidate-card, .journey-assistant, .studio-overview,
+  .academy-hero, .academy-card, .journey-hero, .vegetarian-hero, .companion-strip,
+  .krishna-devotional, .gita-intro, .gita-progress-panel, .gita-reader-tools,
+  .gita-verse, .gita-meaning, .gita-insight, .gita-journal, .gita-edition,
+  .spiritual-corner > details
+) {
+  border: 1px solid color-mix(in srgb, var(--page-border) 68%, transparent);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--page-accent) 9%, transparent), transparent 55%),
+    linear-gradient(145deg, color-mix(in srgb, var(--page-raised) 94%, transparent), color-mix(in srgb, var(--page-panel) 97%, transparent));
+  box-shadow: 0 14px 38px #00000029, inset 0 1px 0 #ffffff16, inset 0 -1px 0 #00000024;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards main :is(.panel-heading, .chat-header) {
+  border-bottom-color: color-mix(in srgb, var(--page-border) 55%, transparent);
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards main :is(.panel-heading h2, .academy-card h3, .journey-card h2) {
+  letter-spacing: -.4px;
+  line-height: 1.3;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards main :is(.panel.padded, .journey-card, .academy-card) {
+  padding: clamp(22px, 2.4vw, 32px);
+}
+.app-shell.surface-cards .orbit-deck > button {
+  border-radius: 20px;
+  box-shadow: 0 12px 28px #0004, inset 0 1px #ffffff22;
+  border-color: color-mix(in srgb, var(--page-border) 80%, transparent);
+}
+.app-shell.surface-cards .orbit-deck > button:hover {
+  transform: translateY(-4px);
+  border-color: var(--page-accent);
+  box-shadow: 0 20px 38px #0005;
+}
+.app-shell.surface-cards :is(.academy-summary, .journey-summary > button, .roadmap-stage-body) {
+  border: 1px solid color-mix(in srgb, var(--page-border) 55%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--page-base) 45%, transparent);
+  box-shadow: inset 0 1px #ffffff0c;
+}
+.app-shell.surface-cards .roadmap { border-radius: 26px; box-shadow: 0 16px 45px #0003, inset 0 1px #ffffff16; }
+.app-shell.surface-cards .roadmap-hero { border-bottom: 1px solid color-mix(in srgb, var(--page-border) 45%, transparent); }
+.app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards main :is(.button, .gita-sanctuary button) {
+  border-radius: 11px;
+  transition: box-shadow .18s, border-color .18s, background-color .18s;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards main .button:not(:disabled):hover {
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--page-accent) 16%, transparent);
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards main :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: 11px;
+  box-shadow: inset 0 2px 6px #0002;
+}
+.app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards main :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--page-accent);
+  outline-offset: 3px;
+}
+.app-shell.surface-cards .chat-panel { overflow: hidden; }
+.app-shell.surface-cards .chat-header { padding: 22px 26px; background: color-mix(in srgb, var(--page-raised) 65%, transparent); }
+.app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards .message > div { border-radius: 4px 20px 20px; box-shadow: 0 5px 16px #0002; }
+.app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards .message.user > div { border-radius: 20px 4px 20px 20px; }
+.app-shell.surface-cards .studio-overview { border-left: 3px solid var(--page-accent) !important; }
+.app-shell.surface-cards .spirituality-page .gita-verse { border-top: 2px solid var(--page-accent) !important; }
+.app-shell.surface-cards .spirituality-page .gita-practice { border-radius: 18px; }
+.app-shell.home-violet.surface-cards .ambient-input { border-radius: 22px; padding: 12px 14px; box-shadow: 0 18px 50px #0005, inset 0 1px #c2e4ff22; }
+.app-shell.home-violet.surface-cards .ambient-response { border-radius: 24px; background: linear-gradient(145deg, #183450ed, #101e32f5); box-shadow: 0 14px 40px #0004, inset 0 1px #c2e4ff1c; }
+.app-shell.home-violet.surface-cards .ambient-suggestions button { border-radius: 12px; }
+@media (max-width: 700px) {
+  .app-shell.workspace-theme.studio-shell.orbit-shell.surface-cards main :is(.panel, .journey-card, .academy-card, .studio-overview, .krishna-devotional, .gita-verse, .gita-intro) { border-radius: 18px; }
+  .app-shell.surface-cards .chat-header { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.surface-cards .orbit-deck > button,
+  .app-shell.surface-cards .orbit-deck img,
+  .app-shell.surface-cards main .button { transition: none; }
+  .app-shell.surface-cards .orbit-deck > button:hover { transform: none; }
+}

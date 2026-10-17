@@ -53,7 +53,6 @@ export type DayContext = {
   officeLeaveTime?: string;
 };
 
-const timeSchema = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 
 export const checkInSchema = z.object({
   date: dateSchema,
@@ -127,7 +126,7 @@ export function defaultLifeRoutine(timezone = "Asia/Kolkata"): LifeRoutine {
         time: "07:05",
         title: "Morning check-in",
         detail:
-          "Log sleep, sneezing/asthma symptoms, medication status, movement and breakfast.",
+          "Log sleep, sneezing/asthma symptoms, medication status and movement.",
         route: "Today",
         flexible: true,
         minSpacingMinutes: 5,
@@ -138,7 +137,7 @@ export function defaultLifeRoutine(timezone = "Asia/Kolkata"): LifeRoutine {
         kind: "WELLNESS_ROUTINE",
         time: "07:15",
         title: "Wellness routine",
-        detail: "Review today's yoga or exercise plan and breakfast.",
+        detail: "Review today's yoga or exercise plan.",
         route: "Wellness",
         flexible: true,
         minSpacingMinutes: 10,
@@ -148,7 +147,7 @@ export function defaultLifeRoutine(timezone = "Asia/Kolkata"): LifeRoutine {
         kind: "GET_READY_FOR_OFFICE",
         time: "08:15",
         title: "Office preparation",
-        detail: "Pack essentials, medication, water, lunch/snack and leave buffer.",
+        detail: "Pack essentials, medication and water, and leave buffer.",
         route: "Today",
         hardDeadline: true,
       },
@@ -175,8 +174,8 @@ export function defaultLifeRoutine(timezone = "Asia/Kolkata"): LifeRoutine {
         key: "dinner-workout",
         kind: "DINNER_OR_WORKOUT_DECISION",
         time: "19:00",
-        title: "Dinner or workout decision",
-        detail: "Choose the next realistic step from food, rest or movement.",
+        title: "Rest or workout decision",
+        detail: "Choose the next realistic step from rest or movement.",
         route: "Wellness",
         flexible: true,
       },
@@ -205,10 +204,21 @@ export function defaultLifeRoutine(timezone = "Asia/Kolkata"): LifeRoutine {
 export function lifeRoutine(s: Store): LifeRoutine {
   const profile = s.setting("profile", { timezone: "Asia/Kolkata" });
   const saved = s.setting<LifeRoutine | null>("lifeRoutine", null);
-  if (saved) return saved;
+  if (saved) return { ...saved, actions: saved.actions.map(withoutFoodPrompts) };
   const routine = defaultLifeRoutine(profile.timezone);
   s.set("lifeRoutine", routine);
   return routine;
+}
+
+function withoutFoodPrompts<T extends { title: string; detail: string }>(value: T): T {
+  const replacements: Record<string, string> = {
+    "Dinner or workout decision": "Rest or workout decision",
+    "Choose the next realistic step from food, rest or movement.": "Choose the next realistic step from rest or movement.",
+    "Log sleep, sneezing/asthma symptoms, medication status, movement and breakfast.": "Log sleep, sneezing/asthma symptoms, medication status and movement.",
+    "Review today's yoga or exercise plan and breakfast.": "Review today's yoga or exercise plan.",
+    "Pack essentials, medication, water, lunch/snack and leave buffer.": "Pack essentials, medication and water, and leave buffer.",
+  };
+  return { ...value, title: replacements[value.title] || value.title, detail: replacements[value.detail] || value.detail };
 }
 
 function minutes(time: string) {
@@ -393,7 +403,7 @@ function eventFromAction(
         },
         id,
       );
-    return old;
+    return withoutFoodPrompts({ ...old, title: old.title, detail: old.detail });
   }
   return s.put(
     "life-event",

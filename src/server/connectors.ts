@@ -2,13 +2,13 @@ import { z } from "zod";
 import { Store, now } from "./db.js";
 import { addJob } from "./career.js";
 import { cleanText, roleFit, matchingJobs } from "./matching.js";
+import { annotationLeads } from "../shared/companion.js";
 export const boardSchema = z.object({
   provider: z.enum(["Greenhouse", "Lever", "Ashby"]),
   slug: z.string().regex(/^[a-zA-Z0-9_-]{1,70}$/),
   company: z.string().min(1).max(100),
 });
 export const defaultBoards = [
-  { provider: "Greenhouse", slug: "postman", company: "Postman" },
   {
     provider: "Greenhouse",
     slug: "razorpaysoftwareprivatelimited",
@@ -19,6 +19,7 @@ export const defaultBoards = [
   { provider: "Ashby", slug: "linear", company: "Linear" },
 ];
 export const portalSearches = [
+  ...annotationLeads.map(lead => ({name: lead.name, url: lead.url, mode: "Annotation opportunity · verify eligibility and availability"})),
   {
     name: "DataAnnotation",
     url: "https://www.dataannotation.tech/coding",
@@ -191,7 +192,7 @@ async function provider(
   if (
     last &&
     Date.now() - Date.parse(last) < interval &&
-    !(status.state === "failed" && status.configuration !== configuration)
+    status.state !== "failed"
   )
     return {
       name,
@@ -375,16 +376,15 @@ export async function discoverJobs(s: Store, fetcher: typeof fetch = fetch) {
         ),
     ),
   ];
-  const results = [];
-  for (const run of jobs) {
+  const results = await Promise.all(jobs.map(async (run) => {
     if (s.setting("profile", { paused: false }).paused)
       throw new Error("Discovery paused in Settings.");
     try {
-      results.push(await run());
+      return await run();
     } catch (e) {
-      results.push({ state: "failed", error: (e as Error).message });
+      return { state: "failed", error: (e as Error).message };
     }
-  }
+  }));
   const summary = {
     at: now(),
     sources: results,
