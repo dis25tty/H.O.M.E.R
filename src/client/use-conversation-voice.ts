@@ -12,11 +12,13 @@ export function useConversationVoice({ disabled, onTranscript, onSend }: {
   const restartTimer = useRef<number | undefined>(undefined);
   const draft = useRef("");
   const retries = useRef(0);
+  const microphoneGranted = useRef(false);
   const callbacks = useRef({ disabled, onTranscript, onSend });
   callbacks.current = { disabled, onTranscript, onSend };
   const [listening, setListening] = useState(false);
   const [status, setStatus] = useState("");
   const supported = typeof window !== "undefined" && !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+  const isIOS = typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent);
 
   function stop(send = true) {
     wanted.current = false;
@@ -39,8 +41,10 @@ export function useConversationVoice({ disabled, onTranscript, onSend }: {
     const prefix = draft.current;
     recognition.current = value;
     value.lang = voiceLanguage();
-    value.continuous = true;
-    value.interimResults = true;
+    // WebKit exposes SpeechRecognition on iPhone but does not implement the
+    // continuous mode reliably. Restart short recognition sessions instead.
+    value.continuous = !isIOS;
+    value.interimResults = !isIOS;
     value.onstart = () => {
       if (!wanted.current) { value.abort(); return; }
       setListening(true);
@@ -59,7 +63,9 @@ export function useConversationVoice({ disabled, onTranscript, onSend }: {
       wanted.current = false;
       setListening(false);
       setStatus(event.error === "not-allowed" || event.error === "service-not-allowed"
-        ? "Microphone permission was denied. Allow microphone access in your browser and try again. Your words are kept in the input."
+        ? isIOS
+          ? "Microphone or Siri speech recognition is unavailable. Allow microphone access for Safari, or tap the text field and use the iPhone keyboard microphone."
+          : "Microphone permission was denied. Allow microphone access in your browser and try again. Your words are kept in the input."
         : `Microphone: ${event.error}. Your words are kept in the input; tap the microphone to retry.`);
     };
     value.onend = () => {
@@ -80,11 +86,26 @@ export function useConversationVoice({ disabled, onTranscript, onSend }: {
     }
   }
 
-  function toggle() {
+  async function toggle() {
     if (wanted.current) { stop(true); return; }
     if (disabled || !supported) {
-      setStatus(supported ? "Wait for HOMER to finish, then try again." : "Voice input is not supported in this browser; typing still works.");
+      setStatus(supported
+        ? "Wait for HOMER to finish, then try again."
+        : isIOS
+          ? "Apple speech recognition is unavailable in this Home Screen app. Tap the text field and use the microphone on the iPhone keyboard, or open HOMER in Safari."
+          : "Voice input is not supported in this browser; typing still works.");
       return;
+    }
+    if (isIOS && !microphoneGranted.current && navigator.mediaDevices?.getUserMedia) {
+      setStatus("Allow microphone access to speak to HOMER.");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+        microphoneGranted.current = true;
+      } catch {
+        setStatus("Microphone access is blocked. Allow it for Safari in iPhone Settings, or use the microphone on the iPhone keyboard.");
+        return;
+      }
     }
     window.speechSynthesis?.cancel();
     draft.current = "";
