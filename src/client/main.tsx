@@ -57,6 +57,7 @@ import { OrbitDeck, OrbitCredits } from "./orbit";
 import "./orbit.css";
 import { PageAtmosphere, pageAtmosphereStyle } from "./page-atmosphere";
 import "./card-surfaces.css";
+import "./mobile-safe.css";
 import { saveVoiceLanguage, voiceLanguage, saveVoiceEnabled, speakReply, voiceEnabled } from "./voice";
 import { useConversationVoice } from "./use-conversation-voice";
 import { AuthGate } from "./auth";

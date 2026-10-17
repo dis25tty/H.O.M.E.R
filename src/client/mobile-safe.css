@@ -1,0 +1,33 @@
+/* Keep installed iPhone controls below the Dynamic Island/status bar. */
+@media (max-width: 800px) {
+  .topbar,
+  .workspace-theme .topbar {
+    box-sizing: content-box;
+    min-height: 64px;
+    height: 64px;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+
+  .mobile-menu,
+  .studio-shell .mobile-menu {
+    position: relative;
+    z-index: 31;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sidebar,
+  .workspace-theme.studio-shell .sidebar {
+    padding-top: calc(35px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+}
