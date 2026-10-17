@@ -1,5 +1,10 @@
 import { voiceLanguage } from "./voice";
-import { cloudSession } from "./supabase";
+import { cloudSession, supabase } from "./supabase";
+
+async function clearRejectedSession() {
+  token = "";
+  await supabase?.auth.signOut({ scope: "local" });
+}
 
 let token = "";
 export async function api(
@@ -14,7 +19,10 @@ export async function api(
         ? { Authorization: `Bearer ${session.access_token}` }
         : undefined,
     });
-    if (!r.ok) throw new Error("Please sign in again.");
+    if (!r.ok) {
+      if (r.status === 401) await clearRejectedSession();
+      throw new Error("Please sign in again.");
+    }
     token = (await r.json()).csrf;
   }
   if (path === "/chat" && body && typeof body === "object") {
@@ -36,7 +44,7 @@ export async function api(
     body: body === undefined ? undefined : form ? body as FormData : JSON.stringify(body),
   });
   if (r.status === 401) {
-    token = "";
+    await clearRejectedSession();
     throw new Error("Your session expired. Please sign in again.");
   }
   const data = await r.json();
