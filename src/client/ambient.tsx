@@ -1,7 +1,7 @@
 import { useConversationVoice } from "./use-conversation-voice";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
-import { saveVoiceLanguage, voiceLanguage, saveVoiceEnabled, speakReply, voiceEnabled } from "./voice";
+import { primeSpeech, saveVoiceLanguage, voiceLanguage, saveVoiceEnabled, speakReply, voiceEnabled } from "./voice";
 import { ToolResult } from "./intelligence";
 type Data = Record<string, any>;
 export function AmbientHome({
@@ -47,6 +47,7 @@ export function AmbientHome({
   }, []);
   function send(text: string) {
     if (!text.trim() || busyRef.current) return;
+    if (voice) primeSpeech();
     busyRef.current = true;
     setEngaged(true);
     previousAssistant.current = latest?.id || "";
@@ -205,7 +206,18 @@ export function AmbientHome({
             const next = !voice;
             setVoice(next);
             saveVoiceEnabled(next);
-            if (voice) {
+            if (next) {
+              primeSpeech();
+              setStatus("");
+              void speakReply("Hi Disha. I’ll speak my replies here.").then(
+                (ok) => {
+                  if (!ok)
+                    setStatus(
+                      "Your iPhone could not start a voice. Check Silent Mode and media volume, then try again.",
+                    );
+                },
+              );
+            } else {
               window.speechSynthesis?.cancel();
               setSpeaking(false);
             }

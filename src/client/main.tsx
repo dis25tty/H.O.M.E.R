@@ -58,7 +58,7 @@ import "./orbit.css";
 import { PageAtmosphere, pageAtmosphereStyle } from "./page-atmosphere";
 import "./card-surfaces.css";
 import "./mobile-safe.css";
-import { saveVoiceLanguage, voiceLanguage, saveVoiceEnabled, speakReply, voiceEnabled } from "./voice";
+import { primeSpeech, saveVoiceLanguage, voiceLanguage, saveVoiceEnabled, speakReply, voiceEnabled } from "./voice";
 import { useConversationVoice } from "./use-conversation-voice";
 import { AuthGate } from "./auth";
 import { cloudEnabled, supabase } from "./supabase";
@@ -2900,6 +2900,7 @@ function ChatView({
   const send = (text: string) => {
     if (!text.trim() || busy) return;
     setEngaged(true);
+    if (voice) primeSpeech();
     window.speechSynthesis?.resume();
     onSend(text);
   };
@@ -2952,6 +2953,7 @@ function ChatView({
             setVoice(next);
             saveVoiceEnabled(next);
             if (next) {
+              primeSpeech();
               setVoiceStatus("");
               void speakReply("Hi Disha. I’ll speak my replies here.").then(
                 (ok) => {
