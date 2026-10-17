@@ -60,7 +60,11 @@ export default async function handler(req: Request, res: Response) {
               error:
                 flushError instanceof Error
                   ? flushError.message
-                  : "Cloud persistence failed",
+                  : typeof flushError === "object" &&
+                      flushError !== null &&
+                      "message" in flushError
+                    ? String(flushError.message)
+                    : "Cloud persistence failed",
             });
             res.statusCode = 500;
             res.removeHeader("Content-Length");
