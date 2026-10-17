@@ -104,7 +104,7 @@ npm run build
 npm start
 ```
 
-Open **[[http://127.0.0.1:4317](https://homer-ashen.vercel.app/)](https://homer-ashen.vercel.app/)**. For development, use `npm run dev`. Personal data lives in the ignored `private/` directory. Copy `.env.example` to `.env` for optional configuration; never commit credentials or personal data.
+Open **(https://homer-ashen.vercel.app/)](https://homer-ashen.vercel.app/)**. For development, use `npm run dev`. Personal data lives in the ignored `private/` directory. Copy `.env.example` to `.env` for optional configuration; never commit credentials or personal data.
 
 ## Deploy
 
